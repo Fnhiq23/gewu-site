@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>格物 GEWU · 制造报价接口</title>
+<meta name="description" content="九个路由、四个 MCP 工具、一张 A2A 名片。公开契约，不公开实现。">
+<style>
+:root{--bg:#070b10;--fg:#e8eef6;--dim:#8b9bad;--line:#1b2532;--acc:#38d9c0;--warn:#ffb020}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#0f2430 0%,var(--bg) 60%);color:var(--fg);
+font:16px/1.75 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:64px 20px 80px}
+.eyebrow{color:var(--acc);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.15;margin:14px 0 12px;letter-spacing:-.02em}
+h1 i{font-style:normal;color:var(--acc)}
+.lede{color:#a9b8c8;max-width:640px;font-size:17px}
+.cta{margin:26px 0 0;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:999px;border:1px solid var(--line);
+color:var(--fg);text-decoration:none;font-size:14px;background:#0d141c}
+.btn.p{background:var(--acc);color:#04211c;border-color:var(--acc);font-weight:600}
+h2{font-size:15px;letter-spacing:.12em;color:var(--dim);font-weight:500;margin:56px 0 14px;
+padding-bottom:8px;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.case{text-align:left;background:#0c131b;border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+cursor:pointer;color:var(--fg);font:inherit;transition:.15s}
+.case:hover{border-color:var(--acc);transform:translateY(-1px)}
+.case b{display:block;font-size:14px;letter-spacing:.06em}
+.case span{display:block;font-size:12px;color:var(--dim)}
+.case em{display:block;font-size:12px;color:#9fb2c4;font-style:normal;margin-top:4px}
+.case.no em{color:var(--warn)}
+.panel{margin-top:16px;background:#0a1118;border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+.panel .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;
+border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+.panel pre{margin:0;padding:14px;overflow:auto;font:12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;
+color:#c8f5ea;max-height:340px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}
+code{background:#0e1720;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+.edge{margin-top:44px;padding:18px;border:1px solid #3a2a10;border-radius:12px;background:#150f04}
+.edge p{margin:6px 0;font-size:13.5px;color:#e6d3ad}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:#71818f;font-size:12px;line-height:2}
+a{color:var(--acc)}
+</style></head><body><div class="w">
+<div class="eyebrow">GEWU · 制造报价接口 v1</div>
+<h1>把一个零件，问成<i>能不能做、多少钱、谁负责</i>。</h1>
+<p class="lede">这里只放接口：九个 HTTP 路由、四个 MCP 工具、一张 A2A 名片。下面每一个数字都是引擎真实跑出来的样本，不是写的文案。</p>
+<div class="cta">
+<a class="btn p" href="https://fnhiq23.github.io/lattice-api/">读契约 →</a>
+<a class="btn" href="#demo">试一次调用</a>
+<a class="btn" href="https://github.com/Fnhiq23/lattice-api/releases/tag/v1.0.0">下载契约包</a>
+</div>
+
+<h2>点一个样本，看真实返回</h2>
+<div class="grid" id="grid">
+<button class="case ok" data-i="0"><b>laser</b><span>10 件</span><em>单件 ¥1.73 · 批次 ¥22.59 · 交期 3 天</em></button>
+<button class="case ok" data-i="1"><b>laser</b><span>100 件</span><em>单件 ¥13.22 · 批次 ¥1327.15 · 交期 3 天</em></button>
+<button class="case ok" data-i="2"><b>laser</b><span>1000 件</span><em>单件 ¥22.08 · 批次 ¥22088.26 · 交期 3 天</em></button>
+<button class="case ok" data-i="3"><b>cnc3</b><span>10 件</span><em>单件 ¥150.39 · 批次 ¥1589.84 · 交期 5 天</em></button>
+<button class="case ok" data-i="4"><b>cnc3</b><span>100 件</span><em>单件 ¥587.48 · 批次 ¥58833.5 · 交期 5 天</em></button>
+<button class="case no" data-i="5"><b>molding</b><span>100 件</span><em>P_MOQ · 注塑低于 200 件，模具摊销不划算</em></button>
+<button class="case ok" data-i="6"><b>molding</b><span>5000 件</span><em>单件 ¥3.13 · 批次 ¥27727.7 · 交期 12 天</em></button>
+<button class="case ok" data-i="7"><b>bend</b><span>50 件</span><em>单件 ¥18.56 · 批次 ¥938.07 · 交期 3 天</em></button>
+<button class="case ok" data-i="8"><b>weld</b><span>20 件</span><em>单件 ¥7.89 · 批次 ¥167.42 · 交期 4 天</em></button>
+</div>
+<div class="panel" id="demo">
+<div class="hd"><span id="title">选上面任意一个样本</span><span>实测返回 · 原样回放</span></div>
+<pre id="out">// 点击上方任一工艺样本，这里显示该次调用的真实请求与返回。</pre>
+</div>
+
+<h2>九个路由</h2>
+<table>
+<tr><th>方法</th><th>路径</th><th>用途</th></tr>
+<tr><td>GET</td><td><code>/health</code></td><td>存活与版本</td></tr>
+<tr><td>GET</td><td><code>/openapi.json</code></td><td>契约自身</td></tr>
+<tr><td>GET</td><td><code>/v1/manifest</code></td><td>MCP 工具清单</td></tr>
+<tr><td>GET</td><td><code>/v1/agent-card</code></td><td>A2A 名片</td></tr>
+<tr><td>GET</td><td><code>/v1/registry</code></td><td>模型矩阵（仅本地服务）</td></tr>
+<tr><td>POST</td><td><code>/v1/quote</code></td><td>五工艺报价</td></tr>
+<tr><td>POST</td><td><code>/v1/route</code></td><td>按画像择模</td></tr>
+<tr><td>POST</td><td><code>/v1/solve</code></td><td>四出口求解</td></tr>
+<tr><td>POST</td><td><code>/v1/mcp</code></td><td>MCP JSON-RPC 2.0</td></tr>
+</table>
+
+<h2>10 秒接上（本机，零依赖）</h2>
+<div class="two">
+<div class="panel"><div class="hd"><span>MCP 客户端配置</span><span>stdio</span></div>
+<pre>{
+  "mcpServers": {
+    "gewu": {
+      "command": "python3",
+      "args": ["/abs/path/stub/gewu_stub.py"]
+    }
+  }
+}</pre></div>
+<div class="panel"><div class="hd"><span>命令行握手</span><span>一次性验证</span></div>
+<pre>printf '%s\n' \
+ '{"jsonrpc":"2.0","id":1,"method":"initialize"}' \
+ '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+ | python3 stub/gewu_stub.py</pre></div>
+</div>
+<p style="font-size:13px;color:var(--dim);margin-top:10px">演示桩只回放上面 9 条样本；命中不了会明确回 <code>E_NOT_DEPLOYED</code>，不会编数字。</p>
+
+<div class="edge">
+<p><b>边界，先讲清楚</b></p>
+<p>① 这不是引擎：样本是真实返回，但服务只在我们自己的机器上跑，公网没有计算端点。</p>
+<p>② 不代签：对外出包、合同、付款类动作不提供接口，任何签名都必须由人完成。</p>
+<p>③ 不承诺适航、不承诺可量产、报价样本不可当合同价。</p>
+<p>④ 本页只做展示与调用验证；实现、判据、价基、供方数据均在私有仓，未随本页发布。</p>
+</div>
+
+<footer>
+格物 GEWU · 制造报价接口 v1 · 2026-12-09 · 页面代码 MIT，文案与视觉版权保留，镜像站点须注明来源<br>
+商标：格物 / GEWU。Lattice 仅为内部代号，与 Anduril Lattice 无关。<br>
+本页无跟踪脚本、无第三方字体、无 Cookie；你点样本，只在本机算给你看。
+</footer>
+</div>
+<script type="application/json" id="cases">[{"input":{"process":"laser","qty":10,"w":120,"h":80,"t":2,"holes":6,"hole_d":5,"bends":2,"volume_mm3":19200,"mass_kg":0.1507,"material_cny_kg":6.5},"output":{"process":"laser","ok":true,"qty":10,"unit_cny":1.73,"batch_cny":22.59,"setup_cny":4.0,"tooling_cny":0.0,"runtime_min":0.165,"lead_days":3,"material_cny":0.98},"request_id":"0f926dcab443ea44","http_ok":true},{"input":{"process":"laser","qty":100,"w":300,"h":200,"t":3,"holes":12,"hole_d":6,"bends":4,"volume_mm3":180000,"mass_kg":1.413,"material_cny_kg":6.5},"output":{"process":"laser","ok":true,"qty":100,"unit_cny":13.22,"batch_cny":1327.15,"setup_cny":4.0,"tooling_cny":0.0,"runtime_min":0.409,"lead_days":3,"material_cny":9.18},"request_id":"69aeb6cfe8257677","http_ok":true},{"input":{"process":"laser","qty":1000,"w":500,"h":300,"t":2,"holes":20,"hole_d":8,"bends":4,"volume_mm3":300000,"mass_kg":2.355,"material_cny_kg":6.5},"output":{"process":"laser","ok":true,"qty":1000,"unit_cny":22.08,"batch_cny":22088.26,"setup_cny":4.0,"tooling_cny":0.0,"runtime_min":0.701,"lead_days":3,"material_cny":15.31},"request_id":"ff96c718be80d6de","http_ok":true},{"input":{"process":"cnc3","qty":10,"w":120,"h":80,"t":20,"holes":6,"hole_d":5,"bends":0,"volume_mm3":192000,"mass_kg":1.5072,"material_cny_kg":6.5},"output":{"process":"cnc3","ok":true,"qty":10,"unit_cny":150.39,"batch_cny":1589.84,"setup_cny":65.0,"tooling_cny":0.0,"runtime_min":24.0,"lead_days":5,"material_cny":9.8},"request_id":"f2f6faecb73c669d","http_ok":true},{"input":{"process":"cnc3","qty":100,"w":200,"h":150,"t":25,"holes":10,"hole_d":6,"bends":0,"volume_mm3":750000,"mass_kg":5.8875,"material_cny_kg":6.5},"output":{"process":"cnc3","ok":true,"qty":100,"unit_cny":587.48,"batch_cny":58833.5,"setup_cny":65.0,"tooling_cny":0.0,"runtime_min":93.75,"lead_days":5,"material_cny":38.27},"request_id":"7be8a01068144748","http_ok":true},{"input":{"process":"molding","qty":100,"w":80,"h":60,"t":2,"holes":2,"hole_d":3,"bends":0,"volume_mm3":9600,"mass_kg":0.0754,"material_cny_kg":6.5},"output":{"process":"molding","ok":false,"errors":[{"code":"P_MOQ","detail":"注塑低于 200 件，模具摊销不划算"}]},"request_id":"350b552f9b6cdead","http_ok":true},{"input":{"process":"molding","qty":5000,"w":80,"h":60,"t":2,"holes":2,"hole_d":3,"bends":0,"volume_mm3":9600,"mass_kg":0.0754,"material_cny_kg":6.5},"output":{"process":"molding","ok":true,"qty":5000,"unit_cny":3.13,"batch_cny":27727.7,"setup_cny":75.0,"tooling_cny":12000.0,"runtime_min":0.75,"lead_days":12,"material_cny":0.49},"request_id":"056324de8395520e","http_ok":true},{"input":{"process":"bend","qty":50,"w":400,"h":300,"t":2,"holes":4,"hole_d":6,"bends":6,"volume_mm3":240000,"mass_kg":1.884,"material_cny_kg":6.5},"output":{"process":"bend","ok":true,"qty":50,"unit_cny":18.56,"batch_cny":938.07,"setup_cny":7.5,"tooling_cny":0.0,"runtime_min":1.2,"lead_days":3,"material_cny":12.25},"request_id":"702f1faf5e8e5228","http_ok":true},{"input":{"process":"weld","qty":20,"w":200,"h":150,"t":3,"holes":0,"hole_d":0,"bends":0,"volume_mm3":90000,"mass_kg":0.7065,"material_cny_kg":6.5},"output":{"process":"weld","ok":true,"qty":20,"unit_cny":7.89,"batch_cny":167.42,"setup_cny":7.33,"tooling_cny":0.0,"runtime_min":0.75,"lead_days":4,"material_cny":4.59},"request_id":"f8c28f63d4afae0b","http_ok":true}]</script>
+<script>
+(function(){
+  var cases = JSON.parse(document.getElementById('cases').textContent);
+  var out = document.getElementById('out'), title = document.getElementById('title');
+  document.getElementById('grid').addEventListener('click', function(e){
+    var b = e.target.closest('.case'); if(!b) return;
+    var c = cases[+b.dataset.i];
+    title.textContent = c.input.process + ' · ' + c.input.qty + ' 件';
+    out.textContent = '// 请求
+' + JSON.stringify({process:c.input.process, arguments:c.input}, null, 1)
+      + '
+
+// 返回（HTTP 200）
+' + JSON.stringify(c.output, null, 1);
+  });
+})();
+</script>
+</body></html>
