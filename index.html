@@ -71,6 +71,7 @@ padding:2px 9px;margin:0 6px 6px 0}
     <button class="ghost" data-p="laser,10,400,300,1.5,4,8,1,179698.41,1.411,11.4">激光 10 件</button>
     <button class="ghost" data-p="cnc3,100,400,300,1.5,4,8,1,179698.41,1.411,11.4">CNC 100 件</button>
     <button class="ghost" data-p="molding,100,400,300,1.5,4,8,1,179698.41,1.411,11.4">注塑 100 件（应拒）</button>
+    <button class="ghost" id="srv">用服务端复算</button>
   </div>
   <div class="out" id="out"></div>
 </div>
@@ -98,7 +99,7 @@ padding:2px 9px;margin:0 6px 6px 0}
 
 <div class="foot">
 <span class="badge">内核对齐 63/63</span><span class="badge">五工艺</span><span class="badge">可拒绝</span>
-<div style="margin-top:10px">© 2026 格物 GEWU 版权所有 ｜ 公开层只含报价内核与契约，不含客户与供方数据 ｜ 水印 gewu-public-site · 禁镜像与再分发 ｜ 代码以 MIT 公开；「格物 / GEWU」名称与品牌不在授权范围（商标尚未注册，故未使用 ™ 符号）</div>
+<div style="margin-top:10px">© 2026 格物 GEWU 版权所有 ｜ 公开层只含报价内核与契约，不含客户与供方数据 ｜ 水印 gewu-public-site · 禁镜像与再分发 ｜ 代码以 MIT 公开；「格物 / GEWU」名称与品牌不在授权范围（商标尚未注册，不使用任何商标符号）</div>
 </div>
 </div>
 <script type="module">
@@ -144,5 +145,32 @@ document.querySelectorAll("button[data-p]").forEach(btn=>btn.onclick=()=>{
   write(b);render(b);ladder(b);
 });
 document.querySelectorAll("input,select").forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")el("go").click();}));
+const API="https://api.gewu-quote.workers.dev";
+el("srv").onclick=async()=>{
+  const b=read(); const local=quote(b);
+  el("srv").disabled=true;
+  el("srv").textContent="查询中…";
+  try{
+    const r=await fetch(API+"/v1/quote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+    const j=await r.json();
+    const out=document.getElementById("out");
+    const box=document.createElement("div");
+    if(!j.ok){ box.className="err"; box.textContent="服务端拒绝："+(j.error?j.error.code+" "+j.error.message:"未知"); }
+    else if(j.data && j.data.ok===false){ box.className="err"; box.textContent="服务端同样拒绝："+j.data.errors.map(e=>e.code).join(","); }
+    else if(!local.ok){ box.className="hint"; box.textContent="浏览器判拒，服务端未算。"; }
+    else{
+      const d=j.data, diff=Math.abs(d.unit_cny-local.unit_cny);
+      box.className="hint";
+      box.style.color = diff<0.005 ? "var(--acc)" : "var(--warn)";
+      box.textContent="服务端 ¥"+d.unit_cny.toFixed(2)+" / 本批 ¥"+d.batch_cny.toFixed(2)+
+        " ｜ 与浏览器差 ¥"+diff.toFixed(2)+(diff<0.005?"（一致）":"（不一致，以服务端为准）")+" ｜ 请求 "+j.request_id;
+    }
+    out.appendChild(box);
+  }catch(e){
+    const box=document.createElement("div"); box.className="hint";
+    box.textContent="服务端不可达（网络拦截或端点下线）。浏览器内的结果仍然有效。";
+    document.getElementById("out").appendChild(box);
+  }finally{ el("srv").disabled=false; el("srv").textContent="用服务端复算"; }
+};
 const b0=read();render(b0);ladder(b0);
 </script></body></html>
