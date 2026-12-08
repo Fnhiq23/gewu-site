@@ -77,7 +77,7 @@ padding:2px 9px;margin:0 6px 6px 0}
 
 <h2>同一张图 · 四种批量</h2>
 <div class="ladder" id="ladder"></div>
-<div class="note">批量阶梯由同一内核连算四次，不是插值；注塑在 200 件以下会被 <code>P_MOQ</code> 拒掉，因为模具摊销不成立。</div>
+<div class="note">批量阶梯由同一内核连算四次，不是插值；准备费与模具只摊在批价里，所以「含准备摊销」随批量下降、基础单价不动；注塑在 200 件以下会被 <code>P_MOQ</code> 拒掉，因为模具摊销不成立。</div>
 
 <h2>为什么这不是一张假页面</h2>
 <p class="lede" style="font-size:15px">这页加载的 <code>quote.js</code> 与私有仓里的 Python 内核是<b>同一套公式的两份实现</b>：工时由可算量推（周长＋孔周长 ÷ 切割速度、折弯数 × 12s、去除体积 ÷ MRR、注塑 cycle），再叠准备、模具摊销、材料与管理毛利。发布前跑 <code>tools/edge_parity.py</code>：<b>9 个样本 × 7 个字段 = 63 项逐字段相等</b>，差一个数就不许上线。</p>
@@ -130,8 +130,11 @@ function render(b){
 function ladder(b){
   el("ladder").innerHTML=[10,100,1000,5000].map(q=>{
     const r=quote({...b,qty:q});
-    return '<div class="lad"><b>'+q+' 件</b>'+(r.ok?'<span>'+money(r.unit_cny)+'</span>':
-      '<span style="color:var(--warn);font-size:13px">'+(r.errors[0]||{}).code+'</span>')+'</div>';
+    if(!r.ok) return '<div class="lad"><b>'+q+' 件</b><span style="color:var(--warn);font-size:13px">'+
+      (r.errors[0]||{}).code+'</span></div>';
+    const all=r.batch_cny/q;
+    return '<div class="lad"><b>'+q+' 件 · 含准备摊销</b><span>'+money(all)+'</span>'+
+      '<b style="margin-top:2px">基础单价 '+money(r.unit_cny)+'</b></div>';
   }).join("");
 }
 el("go").onclick=()=>{const b=read();render(b);ladder(b);};
