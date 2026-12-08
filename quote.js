@@ -1,6 +1,6 @@
 // 格物 GEWU · 公开运行时内核（无依赖，Web 标准）
 // 与 gewu/cost.py + cost/engine.py 逐位对齐；改公式必须两边同改并跑 tools/edge_parity.py
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 
 export const PROC = {
   laser:   { rate: 120.0, setup_s: 120,  t_min: 0.5, t_max: 6.0,  speed_mm_min: 3000.0, lead_days: 3 },
