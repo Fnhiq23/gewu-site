@@ -7,6 +7,13 @@
 - `verify_site.py`　发布前自检（10 项）
 
 公开层只含报价内核与契约，不含客户图纸、供方价、内核参数文件。
+
+## 线上运行时（可直接调用，无需密钥）
+
+- 英文一页纸：<https://api.gewu-quote.workers.dev/en>
+- 对话 / 报价 / 一页纸 / 体检单：`/chat` `/v1/ask` `/card` `/check`
+- 接口仓库与 MCP 配置：<https://github.com/Fnhiq23/gewu-quote>
+- 本页线上地址：<https://fnhiq23.github.io/gewu-site/>
 价格是成本模型区间（L0 ±15%），不是供方锁价，也不是合同价；签核永远留给人。
 
 MIT 只覆盖代码；「格物 / GEWU」名称、水印、内核结构与真实数据不在授权范围。
