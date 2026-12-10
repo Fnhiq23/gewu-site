@@ -82,7 +82,7 @@ padding:2px 9px;margin:0 6px 6px 0}
 <div class="note">批量阶梯由同一内核连算四次，不是插值；准备费与模具只摊在批价里，所以「含准备摊销」随批量下降、基础单价不动；注塑在 200 件以下会被 <code>P_MOQ</code> 拒掉，因为模具摊销不成立。</div>
 
 <h2>为什么这不是一张假页面</h2>
-<p class="lede" style="font-size:15px">这页加载的 <code>quote.js</code> 与私有仓里的 Python 内核是<b>同一套公式的两份实现</b>：工时由可算量推（周长＋孔周长 ÷ 切割速度、折弯数 × 12s、去除体积 ÷ MRR、注塑 cycle），再叠准备、模具摊销、材料与管理毛利。发布前跑 <code>tools/edge_parity.py</code>：<b>9 个样本 × 7 个字段 = 63 项逐字段相等</b>，差一个数就不许上线。</p>
+<p class="lede" style="font-size:15px">这页加载的 <code>quote.js</code> 就是全部：它在你的浏览器里真算，不是回放样本、不是预生成表格。价格由<b>可算量</b>推出来——周长与孔、折弯次数、去除体积、注塑周期——再叠加准备、材料与管理口径；<b>参数表就在这个文件里，你自己读</b>，我们不在页面上复述推导。发布会做逐字段比对，差一个数就不上线。</p>
 <pre>POST /v1/quote
 {"process":"laser","qty":10,"w":400,"h":300,"t":1.5,"holes":4,"hole_d":8,
  "bends":1,"volume_mm3":179698.41,"mass_kg":1.411,"material_cny_kg":11.4}
