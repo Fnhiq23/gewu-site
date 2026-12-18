@@ -53,6 +53,11 @@ border-radius:14px;padding:16px 16px 14px;transition:.16s}
 .door h3{margin:9px 0 5px;font-size:16.5px;font-weight:600;letter-spacing:0}
 .door p{margin:0;color:#93a3b4;font-size:13px;line-height:1.55}
 .door .go{margin-top:11px;color:var(--acc);font-size:13px}
+.next{margin-top:14px;padding-top:12px;border-top:1px dashed #1d2836}
+.nx-h{color:#7f909f;font-size:11.5px;letter-spacing:.06em;margin-bottom:7px}
+.nx{display:flex;gap:9px;flex-wrap:wrap}
+.nx a{color:var(--acc);text-decoration:none;border:1px solid rgba(216,66,43,.4);border-radius:999px;padding:6px 13px;font-size:13px}
+.nx a:hover{background:rgba(216,66,43,.12)}
 .deepline{margin-top:14px;font-size:12.5px;color:#6f8090}
 .deepline a{color:#8b9bad;text-decoration:none;border-bottom:1px solid #24313f;padding-bottom:1px}
 .deepline a:hover{color:var(--acc);border-color:rgba(216,66,43,.5)}
@@ -128,7 +133,7 @@ td.big{font-size:18px}
 </div>
 <div class="deepline">要落地一整个产品，而不只是一个件？
 <a href="./chain.html">全链九段（设想到交付与产业化）</a> ·
-<a href="./research.html">科研线（构想怎么被验）</a> ·
+<a href="./research.html">科研线（构想怎么被验）</a> · <a href="./case.html">我的案子</a> ·
 <a href="./brain.html">我们能做什么、不能做什么</a></div>
 
 <div class="card" id="calc">
@@ -184,6 +189,7 @@ td.big{font-size:18px}
 <script src="./xg-honest.js" defer></script>
 <script src="./fam.js"></script>
 <script src="./xiaoge.js" defer></script>
+<script src="./case.js"></script>
 <script type="module">
 import { BANDS } from "./bands.js";
 window.__GEWU_BANDS = BANDS;
@@ -219,7 +225,19 @@ function render(b){
     '<tr><td>\u6807\u51c6\u4ea4\u671f</td><td class="n">'+r.days+' \u5929</td></tr>'+
     '<tr><td>\u5bf9\u7167\u5355\u5143</td><td class="n" style="font-size:12px">'+r.cell.join(" \u00b7 ")+'</td></tr>'+
     '<tr><td>\u8ba1\u7b97\u8017\u65f6</td><td class="n">'+((performance.now()-t0)*1000).toFixed(0)+' \u03bcs\uff08\u6d4f\u89c8\u5668\u5185\uff0c\u672c\u5730\uff09</td></tr></table>'+
-    '<div class="hint" style="margin-top:6px">\u8fd9\u662f\u4e00\u4e2a\u6b7b\u533a\u95f4\uff0c\u6ca1\u6709\u516c\u5f0f\u3002\u771f\u5b9e\u62a5\u4ef7\u7531\u6211\u4eec\u5f53\u5730\u7b97\uff0c\u5dee\u8d85 5% \u9000\u6b3e\u3002</div>';
+    '<div class="hint" style="margin-top:6px">\u8fd9\u662f\u4e00\u4e2a\u6b7b\u533a\u95f4\uff0c\u6ca1\u6709\u516c\u5f0f\u3002\u771f\u5b9e\u62a5\u4ef7\u7531\u6211\u4eec\u5f53\u5730\u7b97\uff0c\u5dee\u8d85 5% \u9000\u6b3e\u3002</div>'+carry(b,r);
+}
+function carry(b,r){
+  /* 把"这个件"交给下一个门：同一个件，不让人重填 */
+  var C=window.GEWU_CASE;
+  if(!C) return "";
+  var c={proc:b.process,qty:b.qty,w:b.w,h:b.h,t:b.t,holes:b.holes,hole_d:b.hole_d,bends:b.bends,
+          lo:r.lo,hi:r.hi,days:r.days,cell:(r.cell||[]).join(" \u00b7 "),mat:"cs"};
+  var qs=C.toQS(c);
+  return '<div class="next"><div class="nx-h">\u5e26\u7740\u8fd9\u4e2a\u4ef6\u5f80\u4e0b\u8d70\uff08\u4e0d\u7528\u91cd\u586b\uff09</div>'
+    +'<div class="nx"><a href="./case.html?'+qs+'">\u6211\u7684\u6848\u5b50 \u2192</a>'
+    +'<a href="./create.html?'+qs+'">\u80fd\u4e0d\u80fd\u9020 \u2192</a>'
+    +'<a href="./chain.html?'+qs+'">\u6574\u6761\u94fe\u600e\u4e48\u8d70 \u2192</a></div></div>';
 }
 function ladder(b){
   if(b.process!=="laser"){el("ladder").innerHTML="";return;}
