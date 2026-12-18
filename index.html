@@ -1,0 +1,226 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noai, noimageai, max-snippet:200">
+<title>格物 GEWU · 制造报价内核</title>
+<meta name="description" content="填尺寸，当场算：激光/折弯/焊接/CNC/注塑五工艺报价与能力边界。内核与 Python 实现逐字段对齐，浏览器内运行。">
+<style>
+:root{--bg:#070b10;--fg:#e8eef6;--dim:#8b9bad;--line:#1b2532;--acc:#D8422B;--warn:#ffb020;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#101317 0%,var(--bg) 60%);color:var(--fg);
+font:16px/1.75 -apple-system,"PingFang SC","Microsoft Yahei",sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1000px;margin:0 auto;padding:56px 20px 72px}
+.eyebrow{color:var(--acc);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase}
+h1{font-size:clamp(27px,4.4vw,44px);line-height:1.16;margin:14px 0 10px;letter-spacing:-.02em}
+h1 i{font-style:normal;color:var(--acc)}
+.lede{color:#a9b8c8;max-width:680px;font-size:16.5px;margin:0}
+.card{background:#0b1219;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+label{display:block;font-size:11.5px;color:var(--dim);letter-spacing:.06em;margin:0 0 4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#0e1720;
+color:var(--fg);font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+button{background:var(--acc);color:#04211c;border:0;border-radius:999px;padding:11px 22px;font:600 14px inherit;
+cursor:pointer;font-family:inherit}
+button.ghost{background:#0d141c;color:var(--fg);border:1px solid var(--line);font-weight:500;padding:9px 15px;font-size:13px}
+.hint{font-size:12px;color:var(--dim)}
+.out{margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:12px;letter-spacing:.05em}
+td.n{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+td.big{font-size:24px;color:var(--acc)}
+.err{color:var(--bad);font-size:14px;padding:12px 14px;border:1px solid #3a1414;background:#150808;border-radius:10px}
+h2{font-size:13px;letter-spacing:.14em;color:var(--dim);font-weight:500;margin:52px 0 12px;
+padding-bottom:8px;border-bottom:1px solid var(--line);text-transform:uppercase}
+pre{margin:0;background:#080d13;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;
+font:12.5px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c8f5ea}
+code{background:#0e1720;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+.ladder{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-top:14px}
+.lad{background:#0c131b;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.lad b{display:block;font-size:12px;color:var(--dim);font-weight:400}
+.lad span{font-size:17px;font-family:ui-monospace,Menlo,monospace}
+.note{font-size:12.5px;color:var(--dim);margin-top:12px}
+.foot{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:#6d7c8c}
+.badge{display:inline-block;font-size:11px;border:1px solid #1f4d44;color:var(--acc);border-radius:999px;
+padding:2px 9px;margin:0 6px 6px 0}
+</style><style id="vi">/* GEWU VI v1 — 一格一个数。单一真源：ops/vi/vi.css，build 时注入所有面。 */
+:root{
+ --vi-ink:#0B0D10;      /* 墨：页底 */
+ --vi-surface:#131619;  /* 纸(暗)：面板 */
+ --vi-line:#242A31;     /* 界：1px 发丝线 */
+ --vi-text:#EDEFF2;     /* 字 */
+ --vi-dim:#8C96A6;      /* 次 */
+ --vi-acc:#D8422B;      /* 朱：唯一强调色，只给"动作"与"区间" */
+ --vi-jade:#2E9E75;     /* 玉：仅"通过/可用" */
+ --vi-amber:#C8A24A;    /* 赭：仅"注意" */
+ --vi-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+ --vi-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",Roboto,Arial,sans-serif;
+ --vi-r:10px;--vi-r2:14px;
+ /* 覆盖旧变量，任何面自动继承 */
+ --bg:var(--vi-ink);--fg:var(--vi-text);--ink:var(--vi-text);--dim:var(--vi-dim);
+ --line:var(--vi-line);--panel:var(--vi-surface);--pane:var(--vi-surface);
+ --acc:var(--vi-acc);--ok:var(--vi-jade);--warn:var(--vi-amber);--hot:var(--vi-acc);--cold:#3A4658;--bad:#D8422B;
+}
+/* 底：平墨。不铺纹样——纹样会跟各面的容器底色拼出接缝，且不承担信息 */
+body{background-color:var(--vi-ink);background-image:none;font-family:var(--vi-sans)}
+/* 标志：3×3 格，正中一格填朱 = 一个读数 */
+.mark,.vi-mark{background:none!important;padding:0!important;border:0!important;border-radius:0!important;
+ display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;flex:0 0 auto}
+.mark svg,.vi-mark svg{width:26px;height:26px;display:block;color:var(--vi-text)}
+.vi-glyph{width:20px;height:20px;display:inline-block;vertical-align:-4px;margin:0 6px 0 0;color:var(--vi-text)}
+/* 字：数字一律等宽等位，钱不带小数抖动 */
+h1,.kpi b,td.n,td.big,.lad span,.num,.brand b,h2{font-variant-numeric:tabular-nums}
+/* 只有"数"走等宽：价格大数、KPI、表格数字。标题走无衬线，不等宽 */
+.num,.price{font-family:var(--vi-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+td.n,td.big{font-family:var(--vi-mono);white-space:nowrap}
+td.big{font-size:18px}
+.brand b{letter-spacing:.08em}
+/* 面：无渐变、无阴影、只有发丝线 */
+.panel,.card{background:var(--vi-surface)!important;border:1px solid var(--vi-line)!important;
+ box-shadow:none!important;border-radius:var(--vi-r2)!important}
+.btn{border-radius:var(--vi-r)!important;font-weight:600;letter-spacing:.01em}
+.btn.ghost,.chip{background:transparent!important;border-color:var(--vi-line)!important}
+.rng{white-space:nowrap}
+/* 页脚落款条：仅页面落款，不做任何加印；导出净卡不带它（第十一条） */
+.vi-strip{max-width:640px;margin:24px auto 0;padding:14px 16px 28px;border-top:1px solid var(--vi-line);
+ color:var(--vi-dim);font-size:11.5px;letter-spacing:.04em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vi-strip b{color:var(--vi-text);font-weight:600;letter-spacing:.10em}
+.vi-strip i{font-style:normal;color:var(--vi-dim)}
+</style>
+</head><body><div class="w">
+
+<div class="eyebrow">GEWU · QUOTE KERNEL</div>
+<h1>填尺寸，<i>当场算</i>。</h1>
+<p class="lede">激光 / 折弯 / 焊接 / CNC / 注塑五条工艺线：参数进来，单价与批价当场出去，超出能力边界就明确拒绝。
+这个页面在<b>你的浏览器里查区间</b>：给的是死数区间，不是公式。</p>
+
+<div class="card">
+  <div class="grid">
+    <div><label>工艺</label><select id="process">
+      <option value="laser">激光切割</option><option value="bend">折弯</option><option value="weld">焊接</option>
+      <option value="cnc3">CNC 三轴</option><option value="molding">注塑</option></select></div>
+    <div><label>数量 / 件</label><input id="qty" type="number" value="100" min="1"></div>
+    <div><label>长 / mm</label><input id="w" type="number" value="400"></div>
+    <div><label>宽 / mm</label><input id="h" type="number" value="300"></div>
+    <div><label>板厚 / mm</label><input id="t" type="number" step="0.1" value="1.5"></div>
+    <div><label>孔数</label><input id="holes" type="number" value="4"></div>
+    <div><label>孔径 / mm</label><input id="hole_d" type="number" step="0.1" value="8"></div>
+    <div><label>折弯数</label><input id="bends" type="number" value="1"></div>
+    <div><label>去除体积 / mm³</label><input id="volume_mm3" type="number" value="179698.41"></div>
+    <div><label>单件质量 / kg</label><input id="mass_kg" type="number" step="0.001" value="1.411"></div>
+    <div><label>材料 / 元·kg⁻¹</label><input id="material_cny_kg" type="number" step="0.1" value="11.4"><small class="hint" style="display:block;margin-top:4px">含损耗与零切溢价的有效料价；钢卷市场价约 5 元/kg，直采更便宜</small></div>
+  </div>
+  <div class="row">
+    <button id="go">算这个</button>
+    <button class="ghost" data-p="laser,10,400,300,1.5,4,8,1,179698.41,1.411,11.4">激光 10 件</button>
+    <button class="ghost" data-p="cnc3,100,400,300,1.5,4,8,1,179698.41,1.411,11.4">CNC 100 件</button>
+    <button class="ghost" data-p="molding,100,400,300,1.5,4,8,1,179698.41,1.411,11.4">注塑 100 件（应拒）</button>
+  </div>
+  <div class="out" id="out"></div>
+</div>
+
+<h2>同一张图 · 四种批量</h2>
+<div class="ladder" id="ladder"></div>
+<div class="note">批量阶梯是对同一张区间表连查四次，不是插值；准备费与模具只摊在批价里，所以「含准备摊销」随批量下降、基础单价不动；注塑在 200 件以下会被 <code>P_MOQ</code> 拒掉，因为模具摊销不成立。</div>
+
+<div id="rt"></div>
+
+<h2>为什么这不是一张假页面</h2>
+<p class="lede" style="font-size:15px">这页加载的 <code>bands.js</code> 只有<b>结果区间</b>：材质、板厚、面积、批量、孔数、折弯数六个维度，每格一个上下界。钱是怎么算出来的——机时、费率、一次性投入——<b>不在这个仓库，也不在这台机器上</b>。把区间反推不回费率，这是设计出来的：结果可以公开，实现不能。真报价由我们本地算，差超 5% 退款。</p>
+<div class="note">旧版这一步曾公开一个能返回单件拆分的端点。那个入口已经不该存在：拆分会把费率解出来。它已停用，也不再在页面上出现。</div>
+<div class="note">这页没有后端：它查区间给你看，不替你签核、不下单、不收钱。要真报价，走邮件，我们本地算。</div>
+
+<h2>边界</h2>
+<p class="lede" style="font-size:15px">
+① 价格是成本模型输出（L0 ±15% 区间带），<b>不是供方锁价，也不是合同价</b>；<br>
+② 报出去要人类工审签核，Agent 代签在内核里会被 <code>KernelError</code> 打回；<br>
+③ 不做 STEP/B-rep 几何导出（无 B-rep 引擎，接口返回 501，不产假文件）；<br>
+④ 页面不含客户图纸、供方价、费率表与生成函数——这些永远在私有仓，公开仓连历史都不留。</p>
+
+<div class="foot">
+<span class="badge">区间只读</span><span class="badge">钣金开放</span><span class="badge">其余走人工</span>
+<div style="margin-top:10px">© 2026 格物 GEWU 版权所有 ｜ 公开层只含结果区间与契约，不含费率、生成函数、客户与供方数据 ｜ 署名为 gewu-public-site · 禁镜像与再分发 ｜ 代码以 MIT 公开；「格物 / GEWU」名称与品牌不在授权范围（商标尚未注册，不使用任何商标符号）</div>
+</div>
+</div>
+<script src="./retention.js"></script>
+<script src="./xg-layers.js" defer></script>
+<script src="./xg-honest.js" defer></script>
+<script src="./fam.js"></script>
+<script src="./xiaoge.js" defer></script>
+<script type="module">
+import { BANDS } from "./bands.js";
+window.__GEWU_BANDS = BANDS;
+const F=["process","qty","w","h","t","holes","hole_d","bends","volume_mm3","mass_kg","material_cny_kg"];
+const MAT=[["cs",11.38],["ss304",33],["al6061",42]];
+const el=id=>document.getElementById(id);
+const money=n=>"\u00a5"+n.toFixed(2);
+function read(){const b={};for(const k of F){b[k]=k==="process"?el(k).value:Number(el(k).value);}return b;}
+function write(b){for(const k of F)el(k).value=b[k];}
+function near(arr,x){let bi=0,bd=1e9;for(let i=0;i<arr.length;i++){const d=Math.abs(arr[i]-x);if(d<bd){bd=d;bi=i;}}return {i:bi,d:bd};}
+function band(b){
+  if(b.process!=="laser") return {ok:false,code:"私有不公开",detail:"公开面只放钣金区间；三轴 CNC 与注塑请邮件问价"};
+  const D=BANDS.dims;
+  const mat=MAT.slice().sort((a,c)=>Math.abs(a[1]-b.material_cny_kg)-Math.abs(c[1]-b.material_cny_kg))[0][0];
+  const qs=[b.t,b.w*b.h/10000,b.qty,b.holes,b.bends];
+  const ii=[D.MAT.indexOf(mat),near(D.T,qs[0]).i,near(D.AREA,qs[1]).i,near(D.QTY,qs[2]).i,near(D.HOLES,qs[3]).i,near(D.BENDS,qs[4]).i];
+  if(ii.some(v=>v<0)) return {ok:false,code:"超范围",detail:"参数落在表外"};
+  const row=BANDS.rows.find(r=>r[0]===ii[0]&&r[1]===ii[1]&&r[2]===ii[2]&&r[3]===ii[3]&&r[4]===ii[4]&&r[5]===ii[5]);
+  if(!row) return {ok:false,code:"超范围",detail:"参数落在表外"};
+  return {ok:true,lo:row[6],hi:row[7],days:row[8],
+    cell:[D.MAT[ii[0]],D.T[ii[1]]+"mm",D.AREA[ii[2]]+"dm\u00b2",D.QTY[ii[3]]+"\u4ef6",D.HOLES[ii[4]]+"\u5b54",D.BENDS[ii[5]]+"\u6298"]};
+}
+function render(b){
+  const t0=performance.now();
+  const r=band(b);
+  if(!r.ok){
+    el("out").innerHTML='<div class="err"><b>'+r.code+' \u00b7 '+r.detail+'</b><div class="hint" style="margin-top:6px">\u533a\u95f4\u8868\u53ea\u8986\u76d6\u6279\u91cf\u677f\u91d1\u3002\u4f60\u8981\u7684\u4e1c\u897f\u4e0d\u5728\u8868\u91cc\uff0c\u4e0d\u4ee3\u8868\u505a\u4e0d\u4e86\uff0c\u53ea\u4ee3\u8868\u5df2\u5f97\u5230\u7684\u4ee3\u4ef7\u4e0d\u8db3\u4ee5\u7ed9\u4f60\u4e00\u4e2a\u6570\u3002</div></div>';
+    return;
+  }
+  el("out").innerHTML='<table><tr><th>项</th><th style="text-align:right">值</th></tr>'+
+    '<tr><td>\u5355\u4ef6\u5230\u5382\u4ef7\u533a\u95f4</td><td class="n big">'+money(r.lo)+" \u2013 "+money(r.hi)+'</td></tr>'+
+    '<tr><td>\u6574\u6279\u5408\u8ba1\u533a\u95f4\uff08\u542b\u51c6\u5907\u758a\u7b97\uff09</td><td class="n">'+money(r.lo*b.qty)+" \u2013 "+money(r.hi*b.qty)+'</td></tr>'+
+    '<tr><td>\u6807\u51c6\u4ea4\u671f</td><td class="n">'+r.days+' \u5929</td></tr>'+
+    '<tr><td>\u5bf9\u7167\u5355\u5143</td><td class="n" style="font-size:12px">'+r.cell.join(" \u00b7 ")+'</td></tr>'+
+    '<tr><td>\u8ba1\u7b97\u8017\u65f6</td><td class="n">'+((performance.now()-t0)*1000).toFixed(0)+' \u03bcs\uff08\u6d4f\u89c8\u5668\u5185\uff0c\u672c\u5730\uff09</td></tr></table>'+
+    '<div class="hint" style="margin-top:6px">\u8fd9\u662f\u4e00\u4e2a\u6b7b\u533a\u95f4\uff0c\u6ca1\u6709\u516c\u5f0f\u3002\u771f\u5b9e\u62a5\u4ef7\u7531\u6211\u4eec\u5f53\u5730\u7b97\uff0c\u5dee\u8d85 5% \u9000\u6b3e\u3002</div>';
+}
+function ladder(b){
+  if(b.process!=="laser"){el("ladder").innerHTML="";return;}
+  el("ladder").innerHTML=[10,100,1000,5000].map(q=>{
+    const r=band({...b,qty:q});
+    if(!r.ok) return '<div class="lad"><b>'+q+' \u4ef6</b><span style="color:var(--warn);font-size:13px">'+r.code+'</span></div>';
+    return '<div class="lad"><b>'+q+' \u4ef6</b><span>'+money(r.lo)+" \u2013 "+money(r.hi)+'</span><b style="margin-top:2px;font-size:12px">\u542b\u51c6\u5907\u758a\u7b97 \u00b7 '+r.days+' \u5929</b></div>';
+  }).join("");
+}
+el("go").onclick=()=>{
+  const b=read(); const r=band(b); render(b); ladder(b);
+  if(r.ok){
+    const mat=(Math.abs(b.material_cny_kg-33)<Math.abs(b.material_cny_kg-11.38)&&Math.abs(b.material_cny_kg-33)<Math.abs(b.material_cny_kg-42))?"ss304":(Math.abs(b.material_cny_kg-42)<Math.abs(b.material_cny_kg-11.38)?"al6061":"cs");
+    const sig=JSON.stringify([mat,b.t,b.w,b.h,b.qty,b.holes,b.bends]);
+    GEWU_RT.add({id:String(Date.now()),sig:sig,fam:"sheet",label:"钣金 · "+b.w+"×"+b.h+"mm · "+b.t+"mm · "+b.qty+" 件 · "+b.holes+" 孔 · "+b.bends+" 折",
+      lo:r.lo,hi:r.hi,ts:Date.now(),qty:b.qty,w:b.w,h:b.h,t:b.t,holes:b.holes,bends:b.bends,volume_mm3:b.volume_mm3,mass_kg:b.mass_kg,mat:mat});
+  }
+};
+document.querySelectorAll("button[data-p]").forEach(btn=>btn.onclick=()=>{
+  const v=btn.dataset.p.split(","),b={process:v[0]};
+  for(let i=1;i<F.length;i++)b[F[i]]=Number(v[i]);
+  write(b);render(b);ladder(b);
+});
+document.querySelectorAll("input,select").forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")el("go").click();}));
+const old=el("srv"); if(old) old.remove();
+const BASE={process:"laser",qty:100,w:400,h:300,t:1.5,holes:4,holes2:4,hole_d:8,bends:1,volume_mm3:179698.41,mass_kg:1.411,material_cny_kg:11.38};
+function dailyPick(){
+  const n=parseInt(new Date().toISOString().slice(0,10).replace(/-/g,""),10)%3;
+  const v=[{k:"批量 100 → 1000 件",p:{qty:1000}},{k:"板厚 1.5 → 2.0 mm",p:{t:2}},{k:"材料 碳钢 → 304",p:{material_cny_kg:33}}][n];
+  const A=band(Object.assign({},BASE)), B=band(Object.assign({},BASE,v.p));
+  if(!A.ok||!B.ok) return null;
+  const pct=Math.round((B.lo/A.lo-1)*100);
+  return {sub:v.k, a:{k:"原样",v:money(A.lo)+" – "+money(A.hi)}, b:{k:"换一个假设",v:money(B.lo)+" – "+money(B.hi)},
+    say:(pct>0?"换完贵 "+pct+"%":"换完便宜 "+(-pct)+"%")+" · 交期 "+A.days+" 天"};
+}
+GEWU_RT.mount({el:el("rt"), lang:"zh", fmt:money, daily:dailyPick,
+  onOpen:function(it){ write({process:"laser",qty:it.qty,w:it.w,h:it.h,t:it.t,holes:it.holes,hole_d:8,bends:it.bends,volume_mm3:it.volume_mm3,mass_kg:it.mass_kg, material_cny_kg:it.mat==="ss304"?33:it.mat==="al6061"?42:11.38}); render(read()); ladder(read()); window.scrollTo(0,0); }});
+const b0=read();render(b0);ladder(b0);
+</script><div class="vi-strip"><svg viewBox="0 0 24 24" class="vi-glyph" aria-hidden="true"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="3" fill="none" stroke="currentColor" stroke-opacity=".22"/><path d="M9.6 2.4v19.2M14.4 2.4v19.2M2.4 9.6h19.2M2.4 14.4h19.2" stroke="currentColor" stroke-opacity=".40"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="var(--vi-acc)"/></svg><b>格物 GEWU</b><i>一格一个数</i><i>·</i><i>仅区间，不解释怎么算</i></div>
+</body></html>
