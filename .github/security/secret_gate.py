@@ -34,6 +34,7 @@ BLOCK_PATTERNS = [
     ("privkey", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("cloudflare-token", re.compile(r"(?i)(token|bearer|authorization|api[_-]?key)[^\n]{0,40}?\b[A-Za-z0-9_-]{40}\b")),
     ("github-token", re.compile(r"\b(gh[pousr]_[A-Za-z0-9]{20,})")),
+    ("github-pat", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}")),
     ("openai-key", re.compile(r"\bsk-[A-Za-z0-9]{20,}")),
     ("aws-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("basic-auth-url", re.compile(r"https?://[^/\s:@]+:[^/\s:@]{6,}@")),
@@ -45,10 +46,29 @@ WARN_PATTERNS = [
 ]
 
 # 允许出现在公开内容里的东西（联系人地址、示例值）
-ALLOW_SUBSTRINGS = ("fnhiq23@qq.com", "gewu.quote@zohomail.com", "example.com",
-                    "your-token-here", "changeme", "«已移除",
-                    "abcdefghijklmnop", "sk-xxx", "sk-test", "dummy", "REDACTED",
-                    "BEGIN [A-Z ]*PRIVATE", "BEGIN (RSA|OPENSSH", "PRIVATE KEY-----", "私钥")
+ALLOW_SUBSTRINGS = ("your-token-here", "changeme", "«已移除", "sk-xxx", "sk-test",
+                    "dummy", "redacted", "example.com", "replace_me", "<token", "<your")
+PLACEHOLDER_HINTS = ("your-", "changeme", "dummy", "redacted", "example", "replace_me",
+                     "<token", "<your", "sk-test", "sk-xxx", "…", "...")
+PEM_FULL_RE = re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----")
+
+
+def match_is_allowed(kind, value):
+    """Allow exact placeholders or a PEM header alone; never skip a whole mixed line."""
+    probe = value.lower()
+    if any(a in probe for a in ALLOW_SUBSTRINGS):
+        return True
+    if any(hint in probe for hint in PLACEHOLDER_HINTS):
+        return True
+    if kind == "privkey" and "-----BEGIN" in value and "-----END" not in value:
+        return True
+    return False
+
+
+def is_rule_source(path, line):
+    normalized = path.replace("\\", "/")
+    return (normalized.endswith(".github/security/secret_gate.py")
+            and ("re.compile(" in line or "_PATTERNS = [" in line))
 
 
 def project_root():
@@ -122,30 +142,39 @@ def scan_text(path, text, secrets, patterns_only=False):
         text = text[:MAX_BYTES]
     lines = text.splitlines()
     seen = set()
+
+    for block_match in PEM_FULL_RE.finditer(text):
+        block = block_match.group(0)
+        parts = block.split("-----")
+        compact = re.sub(r"\s+", "", parts[2] if len(parts) >= 5 else block)
+        if len(compact) >= 200 and not match_is_allowed("privkey", block):
+            line_no = text.count("\n", 0, block_match.start()) + 1
+            f.append(Finding("BLOCK", "private-key-block", path, line_no,
+                             "full private key block detected"))
+
     for i, ln in enumerate(lines, 1):
-        if any(a in ln for a in ALLOW_SUBSTRINGS):
+        if is_rule_source(path, ln):
             continue
         if not patterns_only:
             for v in secrets:
                 if len(v) >= 12 and v in ln:
-                    key = ("known", path)
+                    key = ("known", path, i)
                     if key not in seen:
                         seen.add(key)
                         f.append(Finding("BLOCK", "known-secret", path, i, mask(ln)))
                     break
         for kind, rx in BLOCK_PATTERNS:
             m = rx.search(ln)
-            if m:
+            if m and not match_is_allowed(kind, m.group(0)):
                 lvl = "WARN" if (kind == "privkey" and path.endswith(".md")) else "BLOCK"
                 f.append(Finding(lvl, kind, path, i, mask(ln)))
                 break
         for kind, rx in WARN_PATTERNS:
             m = rx.search(ln)
-            if m:
+            if m and not match_is_allowed(kind, m.group(0)):
                 f.append(Finding("WARN", kind, path, i, mask(ln)))
                 break
     return f
-
 
 def mask(s, keep=6):
     s = s.strip()
@@ -201,15 +230,14 @@ def scan_history(n, secrets, patterns_only):
             if not ln.startswith("+") or ln.startswith("+++"):
                 continue
             body = ln[1:]
-            if any(a in body for a in ALLOW_SUBSTRINGS):
-                continue
             for v in secrets:
                 if len(v) >= 12 and v in body:
                     out.append(Finding("BLOCK", "known-secret-history", rev[:8], 0, mask(body)))
                     break
             else:
                 for kind, rx in BLOCK_PATTERNS:
-                    if rx.search(body):
+                    m = rx.search(body)
+                    if m and not match_is_allowed(kind, m.group(0)):
                         out.append(Finding("BLOCK", kind + "-history", rev[:8], 0, mask(body)))
                         break
     return out
