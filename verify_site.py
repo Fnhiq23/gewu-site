@@ -1,20 +1,102 @@
-"""公开前端自检：公开面只有区间，没有费率、没有生成函数。"""
-import hashlib, json, re
+"""Public frontend verification for the self-contained gewu.html release.
+
+The historical script expected a separate bands.js. The current public release
+inlines BANDS into gewu.html so the page remains a single deployable file.
+"""
+import hashlib
+import json
+import re
+from html.parser import HTMLParser
 from pathlib import Path
+
 R = Path(__file__).parent
-html = (R / "index.html").read_text(encoding="utf-8")
-js = (R / "bands.js").read_text(encoding="utf-8")
-smp = (R / "samples.json").read_text(encoding="utf-8")
+index = (R / "index.html").read_text(encoding="utf-8")
+html = (R / "gewu.html").read_text(encoding="utf-8")
+samples = (R / "samples.json").read_text(encoding="utf-8")
+
 ok = True
-def chk(c, m):
+
+
+def chk(condition, message):
     global ok
-    print(("PASS  " if c else "FAIL  ") + m); ok = ok and c
-chk('"./bands.js"' in html and "import" in html, "页面加载 bands.js（区间查表，非公式）")
-chk(not (R/"quote.js").exists(), "公开仓不含费率内核 quote.js")
-chk("PROC" not in js and "mrr_mm3_min" not in js and "机时费率" not in js, "bands.js 不含工艺费率字样")
-chk("tooling_cny" not in smp and "setup_cny" not in smp and "material_cny" not in smp, "samples 只有区间，无单件拆分")
-n = len(json.loads(js.split("=",1)[1].rstrip().rstrip(";"))["rows"])
-chk(n >= 4860, f"区间格数 {n} ≥ 4860")
-chk("gen_families" not in html + js + smp, "无生成器名外露")
-print("bands.js sha256 =", hashlib.sha256(js.encode()).hexdigest()[:16])
+    print(("PASS  " if condition else "FAIL  ") + message)
+    ok = ok and bool(condition)
+
+
+class TagBalanceParser(HTMLParser):
+    VOID = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
+        "meta", "param", "source", "track", "wbr",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.errors = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.VOID:
+            self.stack.append(tag)
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID:
+            return
+        if tag in self.stack:
+            while self.stack:
+                current = self.stack.pop()
+                if current == tag:
+                    break
+        else:
+            self.errors.append(f"unexpected closing tag: {tag}")
+
+
+parser = TagBalanceParser()
+parser.feed(html)
+chk(not parser.errors and not parser.stack, f"HTML tags balanced ({len(parser.stack)} open, {len(parser.errors)} errors)")
+
+chk('url=./gewu.html' in index and 'href="./gewu.html"' in index, "index.html redirects to gewu.html")
+chk(not (R / "quote.js").exists(), "public repository does not contain private quote.js")
+chk("tooling_cny" not in samples and "setup_cny" not in samples and "material_cny" not in samples,
+    "samples contain ranges only, no private cost split")
+
+match = re.search(r"var\s+BANDS\s*=\s*", html)
+chk(match is not None, "gewu.html contains inline BANDS table")
+bands = {"rows": []}
+if match:
+    try:
+        bands, _ = json.JSONDecoder().raw_decode(html[match.end():])
+        chk(True, "inline BANDS is valid JSON")
+    except json.JSONDecodeError as exc:
+        chk(False, f"inline BANDS is valid JSON: {exc}")
+
+row_count = len(bands.get("rows", []))
+chk(row_count >= 4860, f"BANDS grid has {row_count} rows (>= 4860)")
+
+for forbidden in ("mrr_mm3_min", "机时费率", "tooling_cny", "setup_cny"):
+    chk(forbidden not in html and forbidden not in samples, f"no private rate/cost field marker: {forbidden}")
+
+# R1 manual RFQ contract. The static page must draft, not claim delivery/payment.
+for marker in (
+    'id="rfqForm"',
+    'name="target_line" value="R1_audit_quote"',
+    'name="template_version" value="R1-site-v0.3"',
+    'name="scope_terms_version" value="R1-SOW-v0.1"',
+    'name="queue_status" value="draft_ready"',
+    "mailto:gewu.quote@zohomail.com",
+    "US$29–69",
+    "US$199–399",
+    "Pilot scope cap:",
+    "24h clock starts after all required files/information",
+    "does not contact your end buyer",
+):
+    chk(marker in html, f"RFQ conversion package contains: {marker[:48]}")
+
+chk('type="file"' not in html, "no file-upload backend/input is introduced in phase 1")
+chk("/v1/request" not in html and "api.paypal.com" not in html,
+    "no order/payment API or automatic subscription integration is introduced")
+chk("sent_message_id" in html and "No sent_message_id" in html,
+    "draft-only boundary is explicit; clicks/drafts are not counted as sent messages")
+
+print("gewu.html sha256 =", hashlib.sha256(html.encode("utf-8")).hexdigest()[:16])
 print("RESULT", "PASS" if ok else "FAIL")
+raise SystemExit(0 if ok else 1)
