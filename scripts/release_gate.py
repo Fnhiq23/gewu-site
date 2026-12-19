@@ -54,6 +54,11 @@ def main() -> int:
         check('type="password"' not in lower, f"{name} does not collect passwords in a static draft")
         if name == "gewu.html":
             check("function gwEscapeHtml" in text, f"{name} includes the HTML escape helper")
+            check("function gwSafeHtml" in text, f"{name} includes the restricted rich-text allowlist helper")
+            check("e.innerHTML=gwSafeHtml(" in text,
+                  f"{name} routes data-html translations through the allowlist helper")
+            check("e.innerHTML=T(e.getAttribute('data-html'))" not in text,
+                  f"{name} does not insert raw data-html translations")
             check(">'+body+'</textarea>" not in text,
                   f"{name} escapes generated case text before innerHTML insertion")
         external_urls = re.findall(r'(?:href|src|action)\s*=\s*["\']([^"\']+)', text, re.I)

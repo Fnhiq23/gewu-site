@@ -38,6 +38,7 @@ v0.4 新增的 `offer_plan`、`channel_code`、移动端 CTA、SEO/JSON-LD 和 R
 7. 统一发布门禁：`verify_site.py` + `.github/security/secret_gate.py` + 可执行内联 JS 语法检查 + CSP/转义/支付/密码断言。
 8. 修复门禁对 JSON-LD 的误判：跳过 `src=` 外部脚本和 `type="application/ld+json"` 等非可执行脚本，只对可执行内联 JavaScript 执行 `node --check`。
 9. GitHub Actions 仅保留最小权限：`permissions: contents: read`、`persist-credentials: false`，不打印密钥。
+10. 对照大数据工程师 `8656520` 补丁做二次审阅后，吸收其 `data-html` 防御性加固：翻译富文本先转义，再仅放行 `em/b/br/strong/small` 白名单标签；发布门禁新增对应断言。未采纳其 CSP 中放开 `https://paypal.me` 的配置，因为收款主体与交易匹配仍未核验。
 
 ## 4. 本地验证
 
@@ -45,8 +46,9 @@ v0.4 新增的 `offer_plan`、`channel_code`、移动端 CTA、SEO/JSON-LD 和 R
 
 最终文件哈希：
 
-- `gewu.html` SHA256：`a43ce73387c23aadac7d99af083052bf261110ff93de429ec8b3d428d1b0db94`
+- `gewu.html` SHA256：`0fa17645dde537c7b46c6619d24415d2f7d091f063b50baea1a66f520c21f6b0`
 - `index.html` SHA256：`cb2a713bfcbec02a5864554a9e9df11745f0f2229f8aad704cbf292af49a5ab1`
+- `scripts/release_gate.py` SHA256：`45b9ee6a37476a05f0d3213a8c3801beb9adc081a252f97f3d45a15f0763db4c`
 
 命令结果：
 
@@ -54,6 +56,7 @@ v0.4 新增的 `offer_plan`、`channel_code`、移动端 CTA、SEO/JSON-LD 和 R
 - 密钥/PII 规则扫描：BLOCK 0 / WARN 0（规则模式；未加载企业密钥库）。
 - `node xss-e2e.cjs`：`XSS_E2E_PASS`。
 - `node browser-e2e.cjs`：`BROWSER_E2E_PASS { blocks: 2, csp: true, externalRequests: [] }`。
+- 390×844 移动端 Playwright/Chromium 回归：`MOBILE_E2E_PASS {"sw":390,"cw":390}`，RFQ 草稿保留 `offer_plan/channel_code`，无 console/page error。
 
 上述测试只覆盖本地静态页面、合成注入串和浏览器行为；不代表真实邮箱、支付、平台线程或生产部署已验收。
 
