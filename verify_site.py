@@ -79,7 +79,7 @@ for forbidden in ("mrr_mm3_min", "机时费率", "tooling_cny", "setup_cny"):
 for marker in (
     'id="rfqForm"',
     'name="target_line" value="R1_audit_quote"',
-    'name="template_version" value="R1-site-v0.3"',
+    'name="template_version" value="R1-site-v0.3.1"',
     'name="scope_terms_version" value="R1-SOW-v0.1"',
     'name="queue_status" value="draft_ready"',
     "mailto:gewu.quote@zohomail.com",
