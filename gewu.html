@@ -390,8 +390,8 @@ html{scroll-padding-bottom:92px}
             <option value="USD">USD</option><option value="CNY">CNY</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AUD">AUD</option><option value="SGD">SGD</option><option value="HKD">HKD</option>
           </select></div>
           <div><label for="rfqCurrentPrice"><span data-t="rfq2_lbl_price">Current supplier unit price</span> <span style="color:var(--vi-dim)" data-t="rfq2_suffix_audit">(for paid audit)</span></label><input id="rfqCurrentPrice" name="current_unit_price" inputmode="decimal" data-ph="rfq2_ph_price" placeholder="4.80"></div>
-          <div><label for="rfqIncoterms" data-t="rfq2_lbl_incoterms">Trade terms <span style="color:var(--vi-dim)">(for paid audit)</span></label><input id="rfqIncoterms" name="incoterms" data-ph="rfq2_ph_incoterms" placeholder="FOB Shanghai / EXW / DDP"></div>
-          <div><label for="rfqIncludedScope" data-t="rfq2_lbl_scope">Quote includes <span style="color:var(--vi-dim)">(tooling, finish, freight, tax)</span></label><input id="rfqIncludedScope" name="included_scope" data-ph="rfq2_ph_scope" placeholder="tooling, finish, freight, tax..."></div>
+          <div><label for="rfqIncoterms"><span data-t="rfq2_lbl_incoterms">Trade terms</span> <span style="color:var(--vi-dim)" data-t="rfq2_suffix_audit">(for paid audit)</span></label><input id="rfqIncoterms" name="incoterms" data-ph="rfq2_ph_incoterms" placeholder="FOB Shanghai / EXW / DDP"></div>
+          <div><label for="rfqIncludedScope"><span data-t="rfq2_lbl_scope">Quote includes</span> <span style="color:var(--vi-dim)" data-t="rfq2_suffix_scope">(tooling, finish, freight, tax)</span></label><input id="rfqIncludedScope" name="included_scope" data-ph="rfq2_ph_scope" placeholder="tooling, finish, freight, tax..."></div>
         </div>
         <label for="rfqFiles" style="margin-top:10px"><span data-t="rfq2_lbl_files">Drawing/spec file names already available</span> <span style="color:var(--vi-dim)" data-t="rfq2_suffix_files">(names only; attach files in your email client)</span></label>
         <input id="rfqFiles" name="file_names" data-ph="rfq2_ph_files" placeholder="bracket-v3.step; drawing.pdf; photo.jpg">
@@ -563,6 +563,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_lbl_incoterms": "贸易条款",
   "rfq2_ph_incoterms": "FOB Shanghai / EXW / DDP",
   "rfq2_lbl_scope": "报价包含",
+  "rfq2_suffix_scope": "（模具、表面处理、运费、税费）",
   "rfq2_ph_scope": "模具、表面处理、运费、税等……",
   "rfq2_lbl_files": "已有图纸/规格文件名",
   "rfq2_suffix_files": "（只填文件名；在邮件客户端中附加文件）",
@@ -694,6 +695,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_lbl_incoterms": "Trade terms",
   "rfq2_ph_incoterms": "FOB Shanghai / EXW / DDP",
   "rfq2_lbl_scope": "Quote includes",
+  "rfq2_suffix_scope": "(tooling, finish, freight, tax)",
   "rfq2_ph_scope": "tooling, finish, freight, tax...",
   "rfq2_lbl_files": "Drawing/spec file names already available",
   "rfq2_suffix_files": "(names only; attach files in your email client)",
