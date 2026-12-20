@@ -1405,21 +1405,40 @@ window.GewuAttribution=(function(){
   }
 
   var DRAFT_STORAGE_KEY='gewu_rfq_inputs_v1';
+  var DRAFT_OUTPUT_KEY='gewu_rfq_draft_output_v1';
   function draftControls(){
     return Array.prototype.slice.call(form.querySelectorAll('input,select,textarea')).filter(function(el){
-      if(!el.id)return false;
+      if(!el.id||el.id==='rfqDraft')return false;
       return ['hidden','button','submit','reset','file','password'].indexOf(el.type)===-1;
     });
   }
+  function collectFormValues(){
+    var values={};
+    draftControls().forEach(function(el){
+      values[el.id]=el.type==='checkbox'?!!el.checked:el.value;
+    });
+    return values;
+  }
+  function hash32(text){
+    var h=2166136261;
+    for(var i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,16777619);}
+    return ('0000000'+(h>>>0).toString(16)).slice(-8);
+  }
+  function formValuesSignature(){return hash32(JSON.stringify(collectFormValues()));}
   function saveFormInputs(){
     try{
-      var values={};
-      draftControls().forEach(function(el){
-        values[el.id]=el.type==='checkbox'?!!el.checked:el.value;
-      });
-      localStorage.setItem(DRAFT_STORAGE_KEY,JSON.stringify({version:1,saved_at:new Date().toISOString(),values:values}));
+      localStorage.setItem(DRAFT_STORAGE_KEY,JSON.stringify({version:1,saved_at:new Date().toISOString(),values:collectFormValues()}));
     }catch(e){}
   }
+  function persistGeneratedDraft(subject,body,stage,missingAnchors,completeness){
+    try{
+      saveFormInputs();
+      localStorage.setItem(DRAFT_OUTPUT_KEY,JSON.stringify({version:1,saved_at:new Date().toISOString(),
+        subject:subject,body:body,draft:lastDraft,stage:stage,missing_anchors:missingAnchors||[],
+        completeness:completeness||'',sig:formValuesSignature()}));
+    }catch(e){}
+  }
+  function clearGeneratedDraft(){try{localStorage.removeItem(DRAFT_OUTPUT_KEY);}catch(e){}}
   function restoreFormInputs(){
     var saved=null;
     try{
@@ -1451,11 +1470,13 @@ window.GewuAttribution=(function(){
     clearDraftBtn.addEventListener('click',function(){
       if(!window.confirm(T('rfq2_local_draft_clear_confirm')))return;
       try{localStorage.removeItem(DRAFT_STORAGE_KEY);}catch(e){}
+      clearGeneratedDraft();
       clearTimeout(draftSaveTimer);
       form.reset();
       lastDraft='';
       lastStatus=null;
       draftEl.value='';
+      draftEl.classList.remove('ready');
       draftEl.style.display='none';
       if(mailLink&&mailLink.parentNode)mailLink.parentNode.removeChild(mailLink);
       mailLink=null;
@@ -1472,6 +1493,40 @@ window.GewuAttribution=(function(){
     if(mailLink)mailLink.textContent=T('rfq2_open_email');
   });
   refreshRfqView();
+  function ensureMailLink(subject,body,completeness){
+    if(!mailLink){
+      mailLink=document.createElement('a');
+      mailLink.id='rfqDraftMailLink';
+      mailLink.className='btn';mailLink.textContent=T('rfq2_open_email');
+      copyBtn.parentNode.insertBefore(mailLink,copyBtn.nextSibling);
+      mailLink.addEventListener('click',function(){
+        emit('rfq_mailto_clicked',{completeness:(lastStatus&&lastStatus.completeness)||completeness||''});
+      });
+    }
+    mailLink.href='mailto:gewu.quote@zohomail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    return mailLink;
+  }
+  function restoreGeneratedDraft(){
+    var saved=null;
+    try{saved=JSON.parse(localStorage.getItem(DRAFT_OUTPUT_KEY)||'null');}catch(e){saved=null;}
+    if(!saved||!saved.draft)return false;
+    if(saved.sig&&saved.sig!==formValuesSignature()){
+      clearGeneratedDraft();
+      return false;
+    }
+    lastDraft=saved.draft;
+    draftEl.value=saved.draft;
+    draftEl.style.display='block';
+    draftEl.classList.add('ready');
+    if(saved.subject&&saved.body)ensureMailLink(saved.subject,saved.body,saved.completeness);
+    var stage=saved.stage||classifyStage(data());
+    var missingAnchors=saved.missing_anchors||missingAnchorKeys(data());
+    lastStatus={type:stage,missingAnchors:missingAnchors,completeness:saved.completeness||''};
+    statusEl.textContent=statusTextForStage(stage,missingAnchors);
+    emit('rfq_draft_restored',{rfq_status:stage,effective_rfq:false,quote_id:''});
+    return true;
+  }
+  restoreGeneratedDraft();
   var planEl=document.getElementById('rfqOfferPlan');
   if(planEl) planEl.addEventListener('change',function(){emit('plan_selected',{offer_plan:planEl.value});});
   form.addEventListener('submit',function(ev){
@@ -1492,15 +1547,12 @@ window.GewuAttribution=(function(){
     var subject='[R1 RFQ] '+(d.company_name||d.contact_name||'Website')+' - '+(d.requested_process||'review')+' - '+(d.quantity||'qty TBD');
     lastDraft='To: gewu.quote@zohomail.com\nSubject: '+subject+'\n\n'+body;
     draftEl.value=lastDraft;draftEl.style.display='block';
-    if(!mailLink){
-      mailLink=document.createElement('a');mailLink.className='btn';mailLink.textContent=T('rfq2_open_email');
-      copyBtn.parentNode.insertBefore(mailLink,copyBtn.nextSibling);
-      mailLink.addEventListener('click',function(){emit('rfq_mailto_clicked',{completeness:optionalMissing.length?'partial':'full'});});
-    }
-    mailLink.href='mailto:gewu.quote@zohomail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    lastStatus={type:stage,missingAnchors:missingAnchors};
+    var completeness=optionalMissing.length?'partial':'full';
+    ensureMailLink(subject,body,completeness);
+    lastStatus={type:stage,missingAnchors:missingAnchors,completeness:completeness};
     statusEl.textContent=statusTextForStage(stage,missingAnchors);
-    emit('rfq_draft_generated',{rfq_status:stage,effective_rfq:false,quote_id:'',completeness:optionalMissing.length?'partial':'full',missing_count:optionalMissing.length,missing_anchors:missingAnchors,customer_type:d.customer_type,offer_plan:d.offer_plan,channel_code:d.channel_code});
+    persistGeneratedDraft(subject,body,stage,missingAnchors,completeness);
+    emit('rfq_draft_generated',{rfq_status:stage,effective_rfq:false,quote_id:'',completeness:completeness,missing_count:optionalMissing.length,missing_anchors:missingAnchors,customer_type:d.customer_type,offer_plan:d.offer_plan,channel_code:d.channel_code});
     window.setTimeout(function(){
       draftEl.classList.add('ready');
       draftEl.scrollIntoView({block:'center'});
