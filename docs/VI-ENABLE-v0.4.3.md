@@ -4,12 +4,10 @@
 
 ## 范围
 
-- 将站点头部替换为 VI 母版对应的双圆角九宫格、朱红中心块、分隔线与“格物 / GEWU”双层字标。
-- 为 `gewu.html` 与 `index.html` 增加内联 SVG favicon 和 `theme-color`。
-- 归档母版 PNG 与可编辑 SVG：`assets/gewu-vi-master.png`、`assets/gewu-mark.svg`、`assets/gewu-logo.svg`。
-- 不改变报价、RFQ、表单、支付边界、CSP、数据口径或后端行为。
-
-母版 PNG SHA256：`9a62225e292f1bb9cef2de539ba3aae9339163657175023ede767dfd5d1081af`
+- 对齐运营 17:40 发布的《GEWU VI 启用规范 v1.0》和官方资产包（ZIP SHA256 `eda34d3de5e6c6592f5d3aae35a3eacd0950d751fb028839ecea1ed332d23271`）。
+- 将站点头部替换为官方 `gewu-logo-dark.svg` 内联矢量，更新 `index.html` 品牌入口、favicon 和 `theme-color`。
+- 归档官方 SVG/CSS/邮件页眉/文档模板/预览与母版：`assets/vi-1.0/`；原始启用包保存在 `docs/vi-1.0/`。
+- 不改变报价、RFQ、表单、支付边界、CSP、数据口径或后端行为；历史日志、SHA 证据和已发文件不回改。
 
 ## 验证
 
@@ -20,10 +18,11 @@
 
 ## 文件哈希
 
-- `gewu.html`：`6e2f5c4766e35506f3258801a102836a15d1e3033ba61209e1474a6c7fe0d2e7`
-- `index.html`：`8a9d5bc2f9f560396326d581a48d22aa570f80967ff93bf7f24284fa945d94de`
-- `assets/gewu-mark.svg`：`a49570caccdf8f74451f66127ffe5e5c3126d35f2e155ed815d78c4eb7c627d8`
-- `assets/gewu-logo.svg`：`2c32e34fef50c7bb7e4c85ca0d187f91989e8e309c9646be26ded6f06d7b4ea3`
+- `gewu.html`：`5b27e8847f0c45404d9f4e24de7f322db696f601feb58bb8550608e68cb534d1`
+- `index.html`：`3e6e222a64885d48724f38b7d7284da5a675d8411c8e700b986cb560a1b1e8f2`
+- `assets/vi-1.0/gewu-logo-dark.svg`：`f6db1397df7edc7c2cfa0ce4f9dfdc12f54a42b8004c42fc105eca630d2d825b`
+- `assets/vi-1.0/gewu-favicon.svg`：`67f080aaec0e3ef76948ef7cb8b1d200b2f146d57ffe601260584d5ba95bde93`
+- 官方启用包 ZIP：`eda34d3de5e6c6592f5d3aae35a3eacd0950d751fb028839ecea1ed332d23271`
 
 ## 发布边界
 
