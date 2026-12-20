@@ -24,7 +24,7 @@ PASS  RFQ conversion package contains: does not contact your end buyer
 PASS  no file-upload backend/input is introduced in phase 1
 PASS  no order/payment API or automatic subscription integration is introduced
 PASS  draft-only boundary is explicit; clicks/drafts are not counted as sent messages
-gewu.html sha256 = edf48cedd8b0b7d6
+gewu.html sha256 = 7b2e19126711fd01
 RESULT PASS
 $ /opt/python3.12/bin/python3 .github/security/secret_gate.py --path . --patterns-only
 门禁模式: 仅规则 | 密钥库: 未加载
@@ -87,10 +87,10 @@ PASS: index.html CSP contains form-action mailto:
 PASS: index.html sets no-referrer
 PASS: index.html does not collect passwords in a static draft
 PASS: gewu.html contains executable inline JavaScript blocks
-$ node --check /tmp/gewu-js-check-ik8036wq/block-1.js
-$ node --check /tmp/gewu-js-check-ik8036wq/block-2.js
-$ node --check /tmp/gewu-js-check-ik8036wq/block-3.js
+$ node --check /tmp/gewu-js-check-s85dtvdj/block-1.js
+$ node --check /tmp/gewu-js-check-s85dtvdj/block-2.js
+$ node --check /tmp/gewu-js-check-s85dtvdj/block-3.js
 OK: 3 inline JavaScript blocks parse
-SHA256 gewu.html edf48cedd8b0b7d6b2d3771e9d7895dfadf2ec160611e0983696821e7273d94d
+SHA256 gewu.html 7b2e19126711fd011e9a475e0c2ecc030a21f26762c9b71946f21fec4ed38e26
 SHA256 index.html 3e6e222a64885d48724f38b7d7284da5a675d8411c8e700b986cb560a1b1e8f2
 RELEASE GATE PASS
