@@ -165,8 +165,13 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
 .rfq-stage[data-stage="ready_for_ops_review"]{border-color:var(--vi-jade,#55b58a);color:var(--vi-text,#f4ece2)}
 .rfq-check{margin:10px 0 0;display:grid;gap:6px}
 .rfq-check .item{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--vi-dim)}
+.rfq-check .item>span{flex:1 1 auto;min-width:0}
 .rfq-check .i{width:16px;flex:0 0 16px;text-align:center;font-style:normal}
 .rfq-check .ok{color:var(--vi-jade)}.rfq-check .bad{color:var(--vi-amber)}
+.rfq-check button.item{width:100%;padding:0;border:0;background:transparent;font:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.rfq-check button.item:hover{color:var(--vi-text)}
+.rfq-check button.item:focus-visible{outline:2px solid var(--vi-acc);outline-offset:3px}
+.rfq-check .jump-hint{flex:0 0 auto;opacity:.75}
 .rfq-draft{min-height:170px;margin-top:12px;font-family:var(--vi-mono);font-size:12px}
 .rfq-event{font-family:var(--vi-mono);font-size:11px;color:var(--vi-dim)}
 @media(max-width:760px){
@@ -1235,12 +1240,47 @@ window.GewuAttribution=(function(){
       {key:'paid_audit',ok:!!d.current_unit_price && !!d.incoterms && !!d.included_scope,label:T('rfq2_chk_paid_audit')}
     ];
   }
+  function checkTarget(c,d){
+    if(c.ok)return '';
+    if(c.key==='contact_name_or_company')return d.contact_name?'rfqCompany':'rfqName';
+    if(c.key==='reply_email')return 'rfqEmail';
+    if(c.key==='consent')return 'rfqConsent';
+    if(c.key==='description')return 'rfqMessage';
+    if(c.key==='material_qty')return !d.material?'rfqMaterial':'rfqQty';
+    if(c.key==='currency')return 'rfqCurrency';
+    if(c.key==='paid_audit'){
+      if(!d.current_unit_price)return 'rfqCurrentPrice';
+      if(!d.incoterms)return 'rfqIncoterms';
+      return 'rfqIncludedScope';
+    }
+    return '';
+  }
   function paintChecks(d){
     var cs=checks(d);
     listEl.innerHTML=cs.map(function(c){
-      return '<div class="item '+(c.ok?'ok':'bad')+'"><i class="i">'+(c.ok?'✓':'!')+'</i><span>'+gwEscapeHtml(c.label)+'</span></div>';
+      var icon='<i class="i">'+(c.ok?'✓':'!')+'</i>';
+      var label='<span>'+gwEscapeHtml(c.label)+'</span>';
+      var target=checkTarget(c,d);
+      if(target){
+        return '<button type="button" class="item bad check-jump" data-check-target="'+target+'">'+icon+label+
+          '<span class="jump-hint" aria-hidden="true">→</span></button>';
+      }
+      return '<div class="item '+(c.ok?'ok':'bad')+'">'+icon+label+'</div>';
     }).join('');
     return cs;
+  }
+  if(listEl){
+    listEl.addEventListener('click',function(ev){
+      var btn=ev.target.closest('[data-check-target]');
+      if(!btn||!listEl.contains(btn))return;
+      var target=btn.getAttribute('data-check-target');
+      var el=target?document.getElementById(target):null;
+      if(!el)return;
+      ev.preventDefault();
+      el.scrollIntoView({block:'center'});
+      try{el.focus({preventScroll:true});}catch(e){el.focus();}
+      emit('rfq_check_jump',{target:target});
+    });
   }
   function hasSpec(d){return !!(d.file_names||d.drawing_revision);}
   function hasCurrentQuote(d){return !!d.current_unit_price;}

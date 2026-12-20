@@ -92,6 +92,14 @@ for marker in (
     chk(marker in html, f"RFQ conversion package contains: {marker[:48]}")
 
 chk('type="file"' not in html, "no file-upload backend/input is introduced in phase 1")
+chk("data-check-target" in html and "rfq_check_jump" in html,
+    "incomplete RFQ checklist items can jump to their related field")
+for field_id in (
+    "rfqName", "rfqCompany", "rfqEmail", "rfqConsent", "rfqMessage",
+    "rfqMaterial", "rfqQty", "rfqCurrency", "rfqCurrentPrice",
+    "rfqIncoterms", "rfqIncludedScope",
+):
+    chk(f'id="{field_id}"' in html, f"RFQ checklist jump target exists: {field_id}")
 chk("/v1/request" not in html and "api.paypal.com" not in html,
     "no order/payment API or automatic subscription integration is introduced")
 chk("sent_message_id" in html and "No sent_message_id" in html,
