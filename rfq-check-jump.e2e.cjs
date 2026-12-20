@@ -49,8 +49,12 @@ async function clickFirstJumpAndExpect(page, expectedId) {
 
   await page.evaluate(() => {
     window.__jumpEvents = [];
+    window.__readyEvents = [];
     window.addEventListener('gewu:rfq_check_jump', (event) => {
       window.__jumpEvents.push(event.detail.target);
+    });
+    window.addEventListener('gewu:rfq_draft_ready', (event) => {
+      window.__readyEvents.push(event.detail.target);
     });
   });
 
@@ -97,6 +101,21 @@ async function clickFirstJumpAndExpect(page, expectedId) {
 
   const events = await page.evaluate(() => window.__jumpEvents);
   if (events.length !== 6) throw new Error(`expected 6 jump events, got ${events.length}: ${events.join(',')}`);
+
+  await page.locator('#rfqDraftBtn').click();
+  await page.waitForSelector('#rfqDraft.ready', { state: 'visible', timeout: 5000 });
+  await page.waitForTimeout(80);
+  const draftActiveId = await page.evaluate(() => document.activeElement && document.activeElement.id);
+  if (draftActiveId !== 'rfqDraft') {
+    throw new Error(`expected generated draft to be focused, got ${draftActiveId}`);
+  }
+  const readyEvents = await page.evaluate(() => window.__readyEvents);
+  if (readyEvents.length !== 1 || readyEvents[0] !== 'rfqDraft') {
+    throw new Error(`expected one rfqDraft ready event, got ${JSON.stringify(readyEvents)}`);
+  }
+  const draftLength = await page.locator('#rfqDraft').inputValue().then((v) => v.length);
+  if (draftLength < 100) throw new Error(`generated draft too short: ${draftLength}`);
+  result.draftReady = { activeId: draftActiveId, events: readyEvents, length: draftLength };
 
   const external = requests.filter((u) => {
     try {

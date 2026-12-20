@@ -173,6 +173,7 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
 .rfq-check button.item:focus-visible{outline:2px solid var(--vi-acc);outline-offset:3px}
 .rfq-check .jump-hint{flex:0 0 auto;opacity:.75}
 .rfq-draft{min-height:170px;margin-top:12px;font-family:var(--vi-mono);font-size:12px}
+.rfq-draft.ready{border-color:var(--vi-jade);box-shadow:0 0 0 2px rgba(85,181,138,.18)}
 .rfq-event{font-family:var(--vi-mono);font-size:11px;color:var(--vi-dim)}
 @media(max-width:760px){
  html,body{overflow-x:hidden}
@@ -1475,6 +1476,7 @@ window.GewuAttribution=(function(){
   if(planEl) planEl.addEventListener('change',function(){emit('plan_selected',{offer_plan:planEl.value});});
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
+    draftEl.classList.remove('ready');
     var d=data(), cs=paintChecks(d);
     var hardMissing=missingLabels(cs,0,4);
     if(hardMissing.length){
@@ -1499,6 +1501,13 @@ window.GewuAttribution=(function(){
     lastStatus={type:stage,missingAnchors:missingAnchors};
     statusEl.textContent=statusTextForStage(stage,missingAnchors);
     emit('rfq_draft_generated',{rfq_status:stage,effective_rfq:false,quote_id:'',completeness:optionalMissing.length?'partial':'full',missing_count:optionalMissing.length,missing_anchors:missingAnchors,customer_type:d.customer_type,offer_plan:d.offer_plan,channel_code:d.channel_code});
+    window.setTimeout(function(){
+      draftEl.classList.add('ready');
+      draftEl.scrollIntoView({block:'center'});
+      try{draftEl.focus({preventScroll:true});}catch(e){draftEl.focus();}
+      draftEl.select();
+      emit('rfq_draft_ready',{target:'rfqDraft',completeness:optionalMissing.length?'partial':'full'});
+    },0);
   });
   copyBtn.addEventListener('click',function(){
     if(!lastDraft){form.requestSubmit();return;}

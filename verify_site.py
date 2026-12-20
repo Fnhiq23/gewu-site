@@ -100,6 +100,8 @@ for field_id in (
     "rfqIncoterms", "rfqIncludedScope",
 ):
     chk(f'id="{field_id}"' in html, f"RFQ checklist jump target exists: {field_id}")
+chk("rfq_draft_ready" in html and "draftEl.scrollIntoView" in html,
+    "generated RFQ draft is brought into view and focused for copy/review")
 chk("/v1/request" not in html and "api.paypal.com" not in html,
     "no order/payment API or automatic subscription integration is introduced")
 chk("sent_message_id" in html and "No sent_message_id" in html,
