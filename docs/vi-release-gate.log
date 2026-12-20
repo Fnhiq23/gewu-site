@@ -1,0 +1,68 @@
+$ /opt/python3.12/bin/python3 verify_site.py
+PASS  HTML tags balanced (0 open, 0 errors)
+PASS  index.html redirects to gewu.html
+PASS  public repository does not contain private quote.js
+PASS  samples contain ranges only, no private cost split
+PASS  gewu.html contains inline BANDS table
+PASS  inline BANDS is valid JSON
+PASS  BANDS grid has 4860 rows (>= 4860)
+PASS  no private rate/cost field marker: mrr_mm3_min
+PASS  no private rate/cost field marker: 机时费率
+PASS  no private rate/cost field marker: tooling_cny
+PASS  no private rate/cost field marker: setup_cny
+PASS  RFQ conversion package contains: id="rfqForm"
+PASS  RFQ conversion package contains: name="target_line" value="R1_audit_quote"
+PASS  RFQ conversion package contains: name="template_version" value="R1-site-v0.3.1"
+PASS  RFQ conversion package contains: name="scope_terms_version" value="R1-SOW-v0.1"
+PASS  RFQ conversion package contains: name="queue_status" value="draft_ready"
+PASS  RFQ conversion package contains: mailto:gewu.quote@zohomail.com
+PASS  RFQ conversion package contains: US$29–69
+PASS  RFQ conversion package contains: US$199–399
+PASS  RFQ conversion package contains: Pilot scope cap:
+PASS  RFQ conversion package contains: 24h clock starts after all required files/inform
+PASS  RFQ conversion package contains: does not contact your end buyer
+PASS  no file-upload backend/input is introduced in phase 1
+PASS  no order/payment API or automatic subscription integration is introduced
+PASS  draft-only boundary is explicit; clicks/drafts are not counted as sent messages
+gewu.html sha256 = 5b27e8847f0c4540
+RESULT PASS
+$ /opt/python3.12/bin/python3 .github/security/secret_gate.py --path . --patterns-only
+门禁模式: 仅规则 | 密钥库: 未加载
+结论: 通过（BLOCK 0 / WARN 0）
+PASS: gewu.html exists
+PASS: gewu.html has CSP meta
+PASS: gewu.html CSP contains default-src 'none'
+PASS: gewu.html CSP contains connect-src 'none'
+PASS: gewu.html CSP contains object-src 'none'
+PASS: gewu.html CSP contains base-uri 'none'
+PASS: gewu.html CSP contains form-action mailto:
+PASS: gewu.html sets no-referrer
+PASS: gewu.html does not collect passwords in a static draft
+PASS: gewu.html includes the HTML escape helper
+PASS: gewu.html includes the restricted rich-text allowlist helper
+PASS: gewu.html routes data-html translations through the allowlist helper
+PASS: gewu.html does not insert raw data-html translations
+PASS: gewu.html escapes generated case text before innerHTML insertion
+PASS: gewu.html has no unverified direct PayPal.Me payment link: data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2
+PASS: gewu.html has no unverified direct PayPal.Me payment link: https://fnhiq23.github.io/gewu-site/gewu.html
+PASS: gewu.html has no unverified direct PayPal.Me payment link: mailto:gewu.quote@zohomail.com?subject=
+PASS: index.html exists
+PASS: index.html has CSP meta
+PASS: index.html CSP contains default-src 'none'
+PASS: index.html CSP contains connect-src 'none'
+PASS: index.html CSP contains object-src 'none'
+PASS: index.html CSP contains base-uri 'none'
+PASS: index.html CSP contains form-action mailto:
+PASS: index.html sets no-referrer
+PASS: index.html does not collect passwords in a static draft
+PASS: index.html has no unverified direct PayPal.Me payment link: data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%2
+PASS: index.html has no unverified direct PayPal.Me payment link: ./gewu.html
+PASS: index.html has no unverified direct PayPal.Me payment link: ./gewu.html
+PASS: gewu.html contains executable inline JavaScript blocks
+$ node --check /tmp/gewu-js-check-k1g3lpcg/block-1.js
+$ node --check /tmp/gewu-js-check-k1g3lpcg/block-2.js
+$ node --check /tmp/gewu-js-check-k1g3lpcg/block-3.js
+OK: 3 inline JavaScript blocks parse
+SHA256 gewu.html 5b27e8847f0c45404d9f4e24de7f322db696f601feb58bb8550608e68cb534d1
+SHA256 index.html 3e6e222a64885d48724f38b7d7284da5a675d8411c8e700b986cb560a1b1e8f2
+RELEASE GATE PASS

@@ -1,0 +1,48 @@
+:root {
+  /* GEWU VI tokens v1.0 — 2026-12-20 approved by 小韦 “所有文件，启用VI” */
+  --gewu-ink: #0B0D10;
+  --gewu-surface: #131619;
+  --gewu-surface-2: #171B20;
+  --gewu-line: #242A31;
+  --gewu-text: #EDEFF2;
+  --gewu-dim: #8C96A6;
+  --gewu-accent: #D8422B;
+  --gewu-jade: #2E9E75;
+  --gewu-amber: #C8A24A;
+  --gewu-light-bg: #F6F7F9;
+  --gewu-light-surface: #FFFFFF;
+  --gewu-light-ink: #0B0D10;
+  --gewu-light-line: #D8DEE7;
+
+  --gewu-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Arial, sans-serif;
+  --gewu-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --gewu-radius-sm: 8px;
+  --gewu-radius-md: 12px;
+  --gewu-radius-lg: 20px;
+  --gewu-space-1: 4px;
+  --gewu-space-2: 8px;
+  --gewu-space-3: 12px;
+  --gewu-space-4: 16px;
+  --gewu-space-6: 24px;
+  --gewu-space-8: 32px;
+
+  --gewu-logo-header-height: 28px;
+  --gewu-logo-clear-space: 16px;
+}
+
+.gewu-brand { font-family: var(--gewu-sans); color: var(--gewu-text); }
+.gewu-mono { font-family: var(--gewu-mono); font-variant-numeric: tabular-nums; }
+.gewu-accent { color: var(--gewu-accent); }
+.gewu-btn-primary {
+  background: var(--gewu-accent); color: #fff; border: 1px solid var(--gewu-accent);
+  border-radius: var(--gewu-radius-md); padding: 10px 16px; font-weight: 700;
+}
+.gewu-btn-secondary {
+  background: transparent; color: var(--gewu-text); border: 1px solid var(--gewu-line);
+  border-radius: var(--gewu-radius-md); padding: 10px 16px; font-weight: 600;
+}
+.gewu-card {
+  background: var(--gewu-surface); border: 1px solid var(--gewu-line);
+  border-radius: var(--gewu-radius-lg); padding: var(--gewu-space-6);
+}
