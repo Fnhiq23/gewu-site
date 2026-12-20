@@ -1,0 +1,63 @@
+{
+  "zh-desktop": {
+    "overflow": 0,
+    "title": "发送图纸和当前报价，先获得资料齐全度分诊。",
+    "create": "生成免费检查请求草稿",
+    "plan": "免费齐全度 + DFM 分诊",
+    "checks": [
+      "联系人姓名",
+      "回复邮箱",
+      "本次报价请求的隐私/处理同意",
+      "RFQ 描述，或图纸/规格文件名",
+      "材料和正数数量",
+      "币种",
+      "二次报价审核需要：当前单价、贸易条款和报价包含范围"
+    ]
+  },
+  "zh-mobile": {
+    "overflow": 0,
+    "title": "发送图纸和当前报价，先获得资料齐全度分诊。",
+    "create": "生成免费检查请求草稿",
+    "plan": "免费齐全度 + DFM 分诊",
+    "checks": [
+      "联系人姓名",
+      "回复邮箱",
+      "本次报价请求的隐私/处理同意",
+      "RFQ 描述，或图纸/规格文件名",
+      "材料和正数数量",
+      "币种",
+      "二次报价审核需要：当前单价、贸易条款和报价包含范围"
+    ]
+  },
+  "en-desktop": {
+    "overflow": 0,
+    "title": "Send the drawing and current quote. Get a completeness triage first.",
+    "create": "Create free-check request draft",
+    "plan": "Free completeness + DFM triage",
+    "checks": [
+      "Contact name",
+      "Reply email",
+      "Privacy/processing consent for this quote request",
+      "RFQ description or drawing/spec file names",
+      "Material and positive quantity",
+      "Currency",
+      "For second-quote audit: current unit price, trade terms and included scope"
+    ]
+  },
+  "en-mobile": {
+    "overflow": 0,
+    "title": "Send the drawing and current quote. Get a completeness triage first.",
+    "create": "Create free-check request draft",
+    "plan": "Free completeness + DFM triage",
+    "checks": [
+      "Contact name",
+      "Reply email",
+      "Privacy/processing consent for this quote request",
+      "RFQ description or drawing/spec file names",
+      "Material and positive quantity",
+      "Currency",
+      "For second-quote audit: current unit price, trade terms and included scope"
+    ]
+  }
+}
+I18N_BROWSER_PASS

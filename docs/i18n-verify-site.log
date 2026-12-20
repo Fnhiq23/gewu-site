@@ -1,0 +1,27 @@
+PASS  HTML tags balanced (0 open, 0 errors)
+PASS  index.html redirects to gewu.html
+PASS  public repository does not contain private quote.js
+PASS  samples contain ranges only, no private cost split
+PASS  gewu.html contains inline BANDS table
+PASS  inline BANDS is valid JSON
+PASS  BANDS grid has 4860 rows (>= 4860)
+PASS  no private rate/cost field marker: mrr_mm3_min
+PASS  no private rate/cost field marker: 机时费率
+PASS  no private rate/cost field marker: tooling_cny
+PASS  no private rate/cost field marker: setup_cny
+PASS  RFQ conversion package contains: id="rfqForm"
+PASS  RFQ conversion package contains: name="target_line" value="R1_audit_quote"
+PASS  RFQ conversion package contains: name="template_version" value="R1-site-v0.3.1"
+PASS  RFQ conversion package contains: name="scope_terms_version" value="R1-SOW-v0.1"
+PASS  RFQ conversion package contains: name="queue_status" value="draft_ready"
+PASS  RFQ conversion package contains: mailto:gewu.quote@zohomail.com
+PASS  RFQ conversion package contains: US$29–69
+PASS  RFQ conversion package contains: US$199–399
+PASS  RFQ conversion package contains: Pilot scope cap:
+PASS  RFQ conversion package contains: 24h clock starts after all required files/inform
+PASS  RFQ conversion package contains: does not contact your end buyer
+PASS  no file-upload backend/input is introduced in phase 1
+PASS  no order/payment API or automatic subscription integration is introduced
+PASS  draft-only boundary is explicit; clicks/drafts are not counted as sent messages
+gewu.html sha256 = eafed4491a963851
+RESULT PASS

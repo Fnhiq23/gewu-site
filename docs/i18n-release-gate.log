@@ -1,0 +1,96 @@
+$ /opt/python3.12/bin/python3 verify_site.py
+PASS  HTML tags balanced (0 open, 0 errors)
+PASS  index.html redirects to gewu.html
+PASS  public repository does not contain private quote.js
+PASS  samples contain ranges only, no private cost split
+PASS  gewu.html contains inline BANDS table
+PASS  inline BANDS is valid JSON
+PASS  BANDS grid has 4860 rows (>= 4860)
+PASS  no private rate/cost field marker: mrr_mm3_min
+PASS  no private rate/cost field marker: 机时费率
+PASS  no private rate/cost field marker: tooling_cny
+PASS  no private rate/cost field marker: setup_cny
+PASS  RFQ conversion package contains: id="rfqForm"
+PASS  RFQ conversion package contains: name="target_line" value="R1_audit_quote"
+PASS  RFQ conversion package contains: name="template_version" value="R1-site-v0.3.1"
+PASS  RFQ conversion package contains: name="scope_terms_version" value="R1-SOW-v0.1"
+PASS  RFQ conversion package contains: name="queue_status" value="draft_ready"
+PASS  RFQ conversion package contains: mailto:gewu.quote@zohomail.com
+PASS  RFQ conversion package contains: US$29–69
+PASS  RFQ conversion package contains: US$199–399
+PASS  RFQ conversion package contains: Pilot scope cap:
+PASS  RFQ conversion package contains: 24h clock starts after all required files/inform
+PASS  RFQ conversion package contains: does not contact your end buyer
+PASS  no file-upload backend/input is introduced in phase 1
+PASS  no order/payment API or automatic subscription integration is introduced
+PASS  draft-only boundary is explicit; clicks/drafts are not counted as sent messages
+gewu.html sha256 = edf48cedd8b0b7d6
+RESULT PASS
+$ /opt/python3.12/bin/python3 .github/security/secret_gate.py --path . --patterns-only
+门禁模式: 仅规则 | 密钥库: 未加载
+  WARN  [assignment-secret] docs/vi-release-gate.log:32  PASS: ***…(22 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:33  PASS: ***…(28 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:34  PASS: ***…(47 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:35  PASS: ***…(47 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:36  PASS: ***…(46 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:37  PASS: ***…(44 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:38  PASS: ***…(48 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:39  PASS: ***…(32 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:40  PASS: ***…(60 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:41  PASS: ***…(47 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:42  PASS: ***…(66 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:43  PASS: ***…(74 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:44  PASS: ***…(58 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:45  PASS: ***…(70 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:46  PASS: ***…(145 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:47  PASS: ***…(110 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:48  PASS: ***…(104 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:49  PASS: ***…(23 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:50  PASS: ***…(29 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:51  PASS: ***…(48 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:52  PASS: ***…(48 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:53  PASS: ***…(47 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:54  PASS: ***…(45 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:55  PASS: ***…(49 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:56  PASS: ***…(33 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:57  PASS: ***…(61 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:58  PASS: ***…(146 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:59  PASS: ***…(77 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:60  PASS: ***…(77 chars)
+  WARN  [assignment-secret] docs/vi-release-gate.log:61  PASS: ***…(60 chars)
+结论: 通过（BLOCK 0 / WARN 30）
+PASS: gewu.html exists
+PASS: gewu.html has CSP meta
+PASS: gewu.html CSP contains default-src 'none'
+PASS: gewu.html CSP contains connect-src 'none'
+PASS: gewu.html CSP contains object-src 'none'
+PASS: gewu.html CSP contains base-uri 'none'
+PASS: gewu.html CSP contains form-action mailto:
+PASS: gewu.html sets no-referrer
+PASS: gewu.html does not collect passwords in a static draft
+PASS: gewu.html includes the HTML escape helper
+PASS: gewu.html includes the restricted rich-text allowlist helper
+PASS: gewu.html routes data-html translations through the allowlist helper
+PASS: gewu.html does not insert raw data-html translations
+PASS: gewu.html escapes generated case text before innerHTML insertion
+PASS: gewu.html records the owner authorization marker for the manual PayPal route
+PASS: gewu.html requires quote_id and official Completed transaction matching
+PASS: gewu.html uses only the approved PayPal.Me payee: https://paypal.me/fnhiq23
+PASS: gewu.html target=_blank link uses noopener
+PASS: index.html exists
+PASS: index.html has CSP meta
+PASS: index.html CSP contains default-src 'none'
+PASS: index.html CSP contains connect-src 'none'
+PASS: index.html CSP contains object-src 'none'
+PASS: index.html CSP contains base-uri 'none'
+PASS: index.html CSP contains form-action mailto:
+PASS: index.html sets no-referrer
+PASS: index.html does not collect passwords in a static draft
+PASS: gewu.html contains executable inline JavaScript blocks
+$ node --check /tmp/gewu-js-check-ik8036wq/block-1.js
+$ node --check /tmp/gewu-js-check-ik8036wq/block-2.js
+$ node --check /tmp/gewu-js-check-ik8036wq/block-3.js
+OK: 3 inline JavaScript blocks parse
+SHA256 gewu.html edf48cedd8b0b7d6b2d3771e9d7895dfadf2ec160611e0983696821e7273d94d
+SHA256 index.html 3e6e222a64885d48724f38b7d7284da5a675d8411c8e700b986cb560a1b1e8f2
+RELEASE GATE PASS
