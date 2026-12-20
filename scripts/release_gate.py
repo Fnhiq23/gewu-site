@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML_ENTRIES = ["gewu.html", "index.html"]
@@ -18,6 +19,11 @@ CSP_REQUIRED = [
     "base-uri 'none'",
     "form-action mailto:",
 ]
+APPROVED_PAYPAL_ME_URLS = {
+    "https://paypal.me/fnhiq23",
+    "https://www.paypal.com/paypalme/fnhiq23",
+}
+PAYPAL_AUTHORIZATION_MARKER = 'data-paypal-verification="owner-authorized-20261220"'
 
 
 def run(cmd: list[str]) -> None:
@@ -61,11 +67,22 @@ def main() -> int:
                   f"{name} does not insert raw data-html translations")
             check(">'+body+'</textarea>" not in text,
                   f"{name} escapes generated case text before innerHTML insertion")
+            check(PAYPAL_AUTHORIZATION_MARKER in text,
+                  f"{name} records the owner authorization marker for the manual PayPal route")
+            check("quote_id" in lower and "completed" in lower,
+                  f"{name} requires quote_id and official Completed transaction matching")
         external_urls = re.findall(r'(?:href|src|action)\s*=\s*["\']([^"\']+)', text, re.I)
         for url in external_urls:
-            lowered = url.lower()
-            check("paypal.me/" not in lowered and "paypal.com/me/" not in lowered,
-                  f"{name} has no unverified direct PayPal.Me payment link: {url[:80]}")
+            parsed = urlparse(url)
+            is_paypal_me = (
+                parsed.netloc.lower() == "paypal.me"
+                or (parsed.netloc.lower() in {"paypal.com", "www.paypal.com"}
+                    and parsed.path.lower().startswith("/paypalme/"))
+            )
+            if is_paypal_me:
+                normalized = f"{parsed.scheme.lower()}://{parsed.netloc.lower()}{parsed.path.rstrip('/')}"
+                check(normalized in APPROVED_PAYPAL_ME_URLS,
+                      f"{name} uses only the approved PayPal.Me payee: {url[:100]}")
 
         for match in re.finditer(r'target=["\']_blank["\']', text, re.I):
             tag_end = text.find(">", match.end())

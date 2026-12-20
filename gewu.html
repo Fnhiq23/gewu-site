@@ -420,8 +420,8 @@ html{scroll-padding-bottom:92px}
         <p class="hint" style="margin:8px 0 6px;color:#e2c48a" data-t="pay_s"></p>
         <p class="hint" style="margin:0 0 10px;color:#c9b39a" data-t="pay_n"></p>
         <p class="hint" style="margin:0 0 12px;color:#e2c48a" data-t="pay_x"></p>
-        <p class="hint" style="margin:10px 0 0;color:#e0664f">Security hold: no PayPal.Me/direct payment link is shown until the account holder verifies payee identity, currency, fees and quote_id matching. Pay only after an official quote/invoice.</p>
-        <span class="btn ghost" style="display:inline-block;opacity:.72;cursor:not-allowed" aria-disabled="true" data-t="pay_btn"></span>
+        <p id="paypalManualVerification" data-paypal-verification="owner-authorized-20261220" class="hint" style="margin:10px 0 12px;color:#9fd1a8">PayPal.Me/fnhiq23 is enabled under the account owner’s 2026-12-20 authorization as a manual collection route. It is not merchant API, webhook or automatic payment confirmation. Pay only against a written quote/invoice, include the quote/case ID in the PayPal note, and deliver or record revenue only after an official Completed transaction matches payer, amount, currency and quote_id.</p>
+        <a id="approvedPaypalMeLink" class="btn" href="https://paypal.me/fnhiq23" target="_blank" rel="noopener noreferrer" data-paypal-handle="fnhiq23" data-t="pay_btn"></a>
       </div>
     </div>
   </section>
@@ -512,6 +512,13 @@ function gwSafeHtml(value){
     return '<'+slash+tag.toLowerCase()+'>';
   });
 }
+function applyPaymentComplianceText(){
+  var note=document.querySelector('[data-t="pay_n"]');
+  if(!note)return;
+  note.textContent=lang==='zh'
+    ? '这是人工 PayPal.Me 收款路径，不是商户 API、订单系统、webhook 或自动到账确认；结算币种、汇率、手续费、退款和争议规则以 PayPal 付款页及账户协议为准。请在书面报价/发票确认后付款，并在 PayPal 备注填写 quote_id/案号；只有官方 Completed 交易的付款人、金额币种和 quote_id 与报价匹配，才进入交付、订单或收入记录。'
+    : 'This is a manual PayPal.Me collection route, not merchant API, an order system, webhook or automatic payment confirmation. Settlement currency, FX, fees, refunds and disputes follow the PayPal checkout and account terms. Pay only after a written quote/invoice, put the quote/case ID in the PayPal note, and start delivery, order or revenue recording only after an official Completed transaction matches payer, amount, currency and quote_id.';
+}
 /* ---------- i18n ---------- */
 var _nav=(navigator.language||'en').slice(0,2);
 var lang=localStorage.getItem('gw_lang')||(I18N[_nav]?_nav:'en');
@@ -526,6 +533,7 @@ function applyI18n(){
   document.documentElement.dir=(lang==='ar'||lang==='he')?'rtl':'ltr';
   document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=T(e.getAttribute('data-t'));});
   document.querySelectorAll('[data-html]').forEach(function(e){e.innerHTML=gwSafeHtml(T(e.getAttribute('data-html')));});
+  applyPaymentComplianceText();
   paintMaterials();
   renderAll();
 }
