@@ -156,6 +156,11 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
 .rfq-pkg.hot{border-color:rgba(216,66,43,.45)}
 .rfq-pkg b{display:block;font-size:13.5px;margin-bottom:3px}
 .rfq-pkg span{color:var(--vi-dim);font-size:12px}
+.rfq-stage{margin:10px 0 2px;padding:10px 12px;border:1px solid var(--vi-line,#3a2a1e);border-radius:10px;background:#100c09;font-size:12.5px;line-height:1.55;color:var(--vi-dim)}
+.rfq-stage:empty{display:none}
+.rfq-stage[data-stage="lead_created"]{border-color:#8a6a3a;color:var(--vi-text,#f4ece2)}
+.rfq-stage[data-stage="waiting_input"]{border-color:var(--vi-amber,#d9824b);color:var(--vi-text,#f4ece2)}
+.rfq-stage[data-stage="ready_for_ops_review"]{border-color:var(--vi-jade,#55b58a);color:var(--vi-text,#f4ece2)}
 .rfq-check{margin:10px 0 0;display:grid;gap:6px}
 .rfq-check .item{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--vi-dim)}
 .rfq-check .i{width:16px;flex:0 0 16px;text-align:center;font-style:normal}
@@ -347,12 +352,16 @@ html{scroll-padding-bottom:92px}
         <input type="hidden" id="rfqTargetLine" name="target_line" value="R1_audit_quote">
         <input type="hidden" name="template_version" value="R1-site-v0.3.1">
         <input type="hidden" name="queue_status" value="draft_ready">
+        <input type="hidden" name="rfq_status" id="rfqStatusField" value="">
+        <input type="hidden" name="effective_rfq" value="false">
+        <input type="hidden" name="quote_id" value="">
         <input type="hidden" name="source_surface" value="gewu-site#submit">
         <input type="hidden" id="rfqScopeTermsVersion" name="scope_terms_version" value="R1-SOW-v0.1">
         <div class="grid">
-          <div><label for="rfqName" data-t="rfq2_lbl_name">Your name *</label><input id="rfqName" name="contact_name" autocomplete="name" data-ph="rfq2_ph_name" placeholder="Alex Chen"></div>
+          <div><label for="rfqName" data-t="rfq2_lbl_name">Name or company *</label><input id="rfqName" name="contact_name" autocomplete="name" data-ph="rfq2_ph_name" placeholder="Alex Chen"></div>
           <div><label for="rfqEmail" data-t="rfq2_lbl_email">Work email *</label><input id="rfqEmail" name="contact_email" type="email" autocomplete="email" data-ph="rfq2_ph_email" placeholder="alex@company.com"></div>
           <div><label for="rfqCompany" data-t="rfq2_lbl_company">Company</label><input id="rfqCompany" name="company_name" autocomplete="organization" data-ph="rfq2_ph_company" placeholder="Trader / sourcing agent / factory"></div>
+          <div><label for="rfqPartName" data-t="rfq2_lbl_part_name">Part/service name</label><input id="rfqPartName" name="part_name" data-ph="rfq2_ph_part_name" placeholder="304 SS bracket / CNC housing"></div>
           <div><label for="rfqCountry" data-t="rfq2_lbl_country">Country / destination</label><input id="rfqCountry" name="country" data-ph="rfq2_ph_country" placeholder="AU / UK / SG / US"></div>
           <div><label for="rfqCustomerType" data-t="rfq2_lbl_customer">Customer type</label><select id="rfqCustomerType" name="customer_type">
             <option value="B_channel" data-t="rfq2_opt_b">B_channel: agent, trader, consultant, hardware seller</option>
@@ -361,6 +370,7 @@ html{scroll-padding-bottom:92px}
             <option value="unknown" data-t="rfq2_opt_unknown">Unknown</option>
           </select></div>
           <div><label for="rfqProcess" data-t="rfq2_lbl_process">Requested process</label><select id="rfqProcess" name="requested_process">
+            <option value="" selected data-t="rfq2_proc_select">Select process/service</option>
             <option value="sheet_metal_laser_bending" data-t="rfq2_proc_sheet">Sheet metal / laser / bending</option>
             <option value="cnc_machining" data-t="rfq2_proc_cnc">CNC machining</option>
             <option value="stamping" data-t="rfq2_proc_stamp">Stamping</option>
@@ -368,7 +378,12 @@ html{scroll-padding-bottom:92px}
             <option value="multiple_or_unknown" data-t="rfq2_proc_multi">Multiple / unknown</option>
           </select></div>
           <div><label for="rfqMaterial" data-t="rfq2_lbl_material">Material</label><input id="rfqMaterial" name="material" data-ph="rfq2_ph_material" placeholder="304 SS / 5052 Al / C45"></div>
+          <div><label for="rfqThickness" data-t="rfq2_lbl_thickness">Thickness</label><input id="rfqThickness" name="material_thickness" data-ph="rfq2_ph_thickness" placeholder="1.5 mm / wall 3 mm"></div>
           <div><label for="rfqQty" data-t="rfq2_lbl_qty">Quantity</label><input id="rfqQty" name="quantity" type="number" min="1" step="1" data-ph="rfq2_ph_qty" placeholder="100"></div>
+          <div><label for="rfqQtyBreaks" data-t="rfq2_lbl_qty_breaks">Quantity breaks</label><input id="rfqQtyBreaks" name="quantity_breaks" data-ph="rfq2_ph_qty_breaks" placeholder="10 / 100 / 1,000 pcs"></div>
+          <div><label for="rfqTargetLeadDate" data-t="rfq2_lbl_lead_date">Target lead date</label><input id="rfqTargetLeadDate" name="target_lead_date" type="date"></div>
+          <div><label for="rfqTargetLeadWeeks" data-t="rfq2_lbl_lead_weeks">Or lead time in weeks</label><input id="rfqTargetLeadWeeks" name="target_lead_weeks" type="number" min="1" step="1" data-ph="rfq2_ph_lead_weeks" placeholder="4"></div>
+          <input type="hidden" id="rfqTargetLeadTime" name="target_lead_time" value="">
           <div><label for="rfqCurrency" data-t="rfq2_lbl_currency">Currency</label><select id="rfqCurrency" name="currency">
             <option value="USD">USD</option><option value="CNY">CNY</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AUD">AUD</option><option value="SGD">SGD</option><option value="HKD">HKD</option>
           </select></div>
@@ -378,17 +393,24 @@ html{scroll-padding-bottom:92px}
         </div>
         <label for="rfqFiles" style="margin-top:10px"><span data-t="rfq2_lbl_files">Drawing/spec file names already available</span> <span style="color:var(--vi-dim)" data-t="rfq2_suffix_files">(names only; attach files in your email client)</span></label>
         <input id="rfqFiles" name="file_names" data-ph="rfq2_ph_files" placeholder="bracket-v3.step; drawing.pdf; photo.jpg">
+        <label for="rfqDrawingRevision" style="margin-top:10px" data-t="rfq2_lbl_drawing_rev">Drawing/spec revision</label>
+        <input id="rfqDrawingRevision" name="drawing_revision" data-ph="rfq2_ph_drawing_rev" placeholder="bracket-v3 / REV C / spec-2026-12">
         <label for="rfqMessage" style="margin-top:10px" data-t="rfq2_lbl_message">RFQ / requirement / deadline *</label>
         <textarea id="rfqMessage" name="message" data-ph="rfq2_ph_message" placeholder="Tolerance, finish, certification, target price, lead time, and the question you want checked."></textarea>
         <label class="chk" style="margin-top:10px;font-size:12px;color:var(--vi-dim)">
           <input id="rfqConsent" type="checkbox" style="width:auto;margin:3px 8px 0 0">
           <span data-t="rfq2_consent">I agree to be contacted about this manufacturing enquiry. Do not post confidential drawings in a public thread; this page only creates a draft in your own mail client.</span>
         </label>
+        <div class="rfq-stage" id="rfqStage" aria-live="polite"></div>
         <div class="rfq-check" id="rfqChecklist" aria-live="polite"></div>
         <div class="row">
           <button class="btn" id="rfqDraftBtn" type="submit" data-t="rfq2_btn_create">Create free-check request draft</button>
           <button class="btn ghost" id="rfqCopyBtn" type="button" data-t="rfq2_btn_copy">Copy structured draft</button>
           <span class="hint" id="rfqStatus" role="status"></span>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="hint" id="rfqDraftPersist" data-t="rfq2_local_draft_hint">Form inputs autosave only in this browser and are not uploaded.</span>
+          <button class="btn ghost" id="rfqClearDraftBtn" type="button" data-t="rfq2_clear_draft">Clear saved inputs</button>
         </div>
         <textarea id="rfqDraft" class="rfq-draft" readonly style="display:none" data-aria="rfq2_draft_aria" aria-label="Generated RFQ draft"></textarea>
         <p class="hint" style="margin-top:10px" data-html="rfq2_foot_email_html">If no email app opens, copy the receiving address <code>gewu.quote@zohomail.com</code>, paste it into webmail, or return to the RFQ platform thread/upload. The structured draft still needs human review and send; a click or draft is not an RFQ, quote, order or payment.</p>
@@ -509,7 +531,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_plan_ent": "企业 / 年度工作流",
   "rfq2_plan_note": "本静态页面不会开通信用卡扣款或订阅。工作在书面范围、人工审核和正式付款请求后开始；净到账金额、币种、退款/争议状态以及订单/发票匹配均须核验。",
   "rfq2_cap_html": "<b>试点范围上限：</b>一个 RFQ 指一个料号/图纸包，最多两个工艺族，并包含最多两轮书面修订。24 小时时钟从全部所需文件/信息和书面范围确认后开始；等待客户文件的时间不计入。除非另行批准，不包含第三方检验/认证、物流/关税、材料样品和供应商垫款。月度额度有效期为 30 天；结转和退款条款须在付款前确认。",
-  "rfq2_lbl_name": "你的姓名",
+  "rfq2_lbl_name": "姓名或公司",
   "rfq2_ph_name": "陈先生/女士",
   "rfq2_lbl_email": "工作邮箱",
   "rfq2_ph_email": "name@company.com",
@@ -553,7 +575,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_draft_aria": "已生成的 RFQ 草稿",
   "rfq2_offer_aria": "GEWU 服务路径",
   "rfq2_flow_aria": "RFQ 流程",
-  "rfq2_chk_name": "联系人姓名",
+  "rfq2_chk_name": "姓名或公司",
   "rfq2_chk_email": "回复邮箱",
   "rfq2_chk_consent": "本次报价请求的隐私/处理同意",
   "rfq2_chk_description": "RFQ 描述，或图纸/规格文件名",
@@ -563,9 +585,35 @@ html{scroll-padding-bottom:92px}
   "rfq2_blocked_prefix": "生成草稿前请补全：",
   "rfq2_missing_prefix": "草稿已生成；仍缺：",
   "rfq2_ready": "草稿已生成，等待人工检查和发送；尚未生成 quote_id 或订单。",
+  "rfq2_lbl_part_name": "零件/服务名称",
+  "rfq2_ph_part_name": "例如：304 不锈钢支架 / CNC 铝外壳",
+  "rfq2_lbl_thickness": "材料厚度",
+  "rfq2_ph_thickness": "例如：1.5 mm / 壁厚 3 mm",
+  "rfq2_proc_select": "请选择工艺/服务",
+  "rfq2_lbl_qty_breaks": "数量阶梯",
+  "rfq2_ph_qty_breaks": "例如：10 / 100 / 1,000 pcs",
+  "rfq2_lbl_lead_date": "目标交期日期",
+  "rfq2_lbl_lead_weeks": "或目标交期周数",
+  "rfq2_ph_lead_weeks": "4",
+  "rfq2_lbl_drawing_rev": "图纸/规格版本",
+  "rfq2_ph_drawing_rev": "例如：bracket-v3 / REV C / spec-2026-12",
+  "rfq2_anchor_specification": "图纸/规格",
+  "rfq2_anchor_current_quote": "现有报价",
+  "rfq2_anchor_quantity": "数量",
+  "rfq2_anchor_target_lead_time": "目标交期",
+  "rfq2_stage_lead_created": "线索阶段：请补充明确的零件/服务，以及图纸/规格、现有报价、数量或目标交期等关键锚点。",
+  "rfq2_stage_waiting_input": "待补关键资料：至少提供图纸/规格、现有报价、数量或目标交期中的一项；当前还不是有效 RFQ。",
+  "rfq2_stage_ready_for_ops_review": "人工复核候选：生成并发送草稿后，由运营人工确认；页面不会自动创建 quote_id 或订单。",
+  "rfq2_status_lead_created": "已记录线索。请补齐零件/服务和关键资料，以便更快分诊；当前尚不是有效 RFQ。",
+  "rfq2_status_waiting_input": "关键资料不足，尚不是有效 RFQ。缺失锚点：",
+  "rfq2_status_ready_for_ops_review": "草稿已生成，达到人工复核候选条件；运营确认并创建 quote_id 前，不是有效 RFQ、订单或回款。",
   "rfq2_copied": "结构化草稿已复制，可粘贴到邮件或 CRM。",
   "rfq2_copy_manual": "请选择草稿文本后手动复制。",
-  "rfq2_open_email": "打开邮件客户端"
+  "rfq2_open_email": "打开邮件客户端",
+  "rfq2_local_draft_hint": "填写内容会自动保存在当前浏览器，不会上传；清除浏览器数据或点“清除”会删除。",
+  "rfq2_clear_draft": "清除本机填写内容",
+  "rfq2_local_draft_clear_confirm": "确定清除本机保存的 RFQ 填写内容和已生成草稿？此操作不可撤销。",
+  "rfq2_local_draft_cleared": "本机填写内容和已生成草稿已清除。"
 ,
 "free_v2":"免费估算 + RFQ 完整度分诊 · 无需绑卡",
 "growth_free_b":"免费估算",
@@ -614,7 +662,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_plan_ent": "Enterprise / annual workflow",
   "rfq2_plan_note": "No card checkout or subscription is activated by this static page. Work starts after written scope, human review and an official payment request; net amount, currency, refund/dispute status and order/invoice matching must be verified.",
   "rfq2_cap_html": "<b>Pilot scope cap:</b> one RFQ means one part number/drawing package and up to two process families, with up to two written revision rounds. The 24h clock starts after all required files/information and written scope are confirmed; waiting for customer files does not count. It excludes third-party inspection/certification, logistics/duties, material samples and supplier advances unless separately approved. Monthly credits are valid for 30 days; rollover and refund terms must be confirmed before payment.",
-  "rfq2_lbl_name": "Your name *",
+  "rfq2_lbl_name": "Name or company *",
   "rfq2_ph_name": "Alex Chen",
   "rfq2_lbl_email": "Work email *",
   "rfq2_ph_email": "alex@company.com",
@@ -658,7 +706,7 @@ html{scroll-padding-bottom:92px}
   "rfq2_draft_aria": "Generated RFQ draft",
   "rfq2_offer_aria": "GEWU offer path",
   "rfq2_flow_aria": "RFQ process",
-  "rfq2_chk_name": "Contact name",
+  "rfq2_chk_name": "Name or company",
   "rfq2_chk_email": "Reply email",
   "rfq2_chk_consent": "Privacy/processing consent for this quote request",
   "rfq2_chk_description": "RFQ description or drawing/spec file names",
@@ -668,9 +716,35 @@ html{scroll-padding-bottom:92px}
   "rfq2_blocked_prefix": "Complete before draft: ",
   "rfq2_missing_prefix": "Draft ready; still missing: ",
   "rfq2_ready": "Draft ready for human review and send. No quote_id or order has been created yet.",
+  "rfq2_lbl_part_name": "Part/service name",
+  "rfq2_ph_part_name": "e.g. 304 SS bracket / CNC aluminum housing",
+  "rfq2_lbl_thickness": "Thickness",
+  "rfq2_ph_thickness": "e.g. 1.5 mm / wall 3 mm",
+  "rfq2_proc_select": "Select process/service",
+  "rfq2_lbl_qty_breaks": "Quantity breaks",
+  "rfq2_ph_qty_breaks": "e.g. 10 / 100 / 1,000 pcs",
+  "rfq2_lbl_lead_date": "Target lead date",
+  "rfq2_lbl_lead_weeks": "Or lead time in weeks",
+  "rfq2_ph_lead_weeks": "4",
+  "rfq2_lbl_drawing_rev": "Drawing/spec revision",
+  "rfq2_ph_drawing_rev": "e.g. bracket-v3 / REV C / spec-2026-12",
+  "rfq2_anchor_specification": "Drawing/spec",
+  "rfq2_anchor_current_quote": "Current quote",
+  "rfq2_anchor_quantity": "Quantity",
+  "rfq2_anchor_target_lead_time": "Target lead time",
+  "rfq2_stage_lead_created": "Lead stage: add a clear part/service and at least one anchor such as drawing/spec, current quote, quantity or lead time.",
+  "rfq2_stage_waiting_input": "Waiting for key inputs: provide at least drawing/spec, current quote, quantity or target lead time. This is not yet an effective RFQ.",
+  "rfq2_stage_ready_for_ops_review": "Ready for manual-review candidate status: generate and send the draft; ops confirms it. The page does not create quote_id or an order.",
+  "rfq2_status_lead_created": "Lead saved. Complete the part/service and key inputs for faster triage. This is not yet an effective RFQ.",
+  "rfq2_status_waiting_input": "Missing key inputs. This is not yet an effective RFQ. Missing anchors: ",
+  "rfq2_status_ready_for_ops_review": "Draft ready for manual-review candidate status. It is not an effective RFQ, order or payment until ops confirms and creates quote_id.",
   "rfq2_copied": "Structured draft copied. Paste into email or CRM.",
   "rfq2_copy_manual": "Select the draft text and copy manually.",
-  "rfq2_open_email": "Open in email client"
+  "rfq2_open_email": "Open in email client",
+  "rfq2_local_draft_hint": "Your entries autosave in this browser only and are not uploaded. Clear browser data or choose Clear to delete them.",
+  "rfq2_clear_draft": "Clear saved inputs",
+  "rfq2_local_draft_clear_confirm": "Clear the RFQ inputs and generated draft saved on this device? This cannot be undone.",
+  "rfq2_local_draft_cleared": "Saved inputs and generated draft have been cleared from this browser."
 ,
 "free_v2":"Free estimate + RFQ triage · no card required",
 "growth_free_b":"Free estimate",
@@ -1006,9 +1080,11 @@ window.GewuAttribution=(function(){
     var company=param(p,['company_id'])||st.company_id||'';
     var contact=param(p,['contact_id'])||st.contact_id||'';
     var source=param(p,['utm_source','source','attribution_source']);
+    var medium=param(p,['utm_medium','medium'])||extra.utm_medium||'';
     var channelCode=param(p,['channel_code','channel'])||st.channel_code||'';
     if(campaign)st.campaign_id=campaign;if(mid)st.message_id=mid;if(company)st.company_id=company;if(contact)st.contact_id=contact;
     if(source&&!st.first_source)st.first_source=source;
+    if(medium){if(!st.first_utm_medium)st.first_utm_medium=medium;st.last_utm_medium=medium;}
     if(channelCode)st.channel_code=channelCode;
     if(document.referrer&&!st.first_referrer)st.first_referrer=document.referrer;
     st.last_seen_at=iso();write(STORE_KEY,st);
@@ -1024,7 +1100,9 @@ window.GewuAttribution=(function(){
     };
     row.raw_event_json=JSON.stringify(Object.assign({
       v:'rfq-attr-v1',lead_email:st.lead_email||'',lead_created_at:st.lead_created_at||'',
-      first_source:st.first_source||source||'direct',first_referrer:st.first_referrer||'',
+      first_source:st.first_source||source||'direct',utm_source:st.first_source||source||'direct',
+      first_utm_medium:st.first_utm_medium||medium||'',utm_medium:st.last_utm_medium||st.first_utm_medium||medium||'',
+      first_referrer:st.first_referrer||'',
       utm_content:p?clean(p.get('utm_content'),200):'',utm_term:p?clean(p.get('utm_term'),200):'',
       channel_code:st.channel_code||channelCode||'',client_events:q.slice(-10)
     },extra.raw_extra||{}));
@@ -1051,6 +1129,7 @@ window.GewuAttribution=(function(){
   var listEl=document.getElementById('rfqChecklist');
   var draftEl=document.getElementById('rfqDraft');
   var copyBtn=document.getElementById('rfqCopyBtn');
+  var clearDraftBtn=document.getElementById('rfqClearDraftBtn');
   var card=document.getElementById('rfqReviewCard');
   var mailLink=null;
   var lastDraft='';
@@ -1080,16 +1159,22 @@ window.GewuAttribution=(function(){
       source_surface:'gewu-site#submit',
       scope_terms_version:val('rfqScopeTermsVersion')||'R1-SOW-v0.1',
       contact_name:val('rfqName'), contact_email:val('rfqEmail'), company_name:val('rfqCompany'),
-      country:val('rfqCountry'), requested_process:val('rfqProcess'), material:val('rfqMaterial'),
-      quantity:val('rfqQty'), currency:val('rfqCurrency'), current_unit_price:val('rfqCurrentPrice'),
+      country:val('rfqCountry'), part_name:val('rfqPartName'), requested_process:val('rfqProcess'), material:val('rfqMaterial'),
+      material_thickness:val('rfqThickness'),
+      quantity:val('rfqQty'), quantity_breaks:val('rfqQtyBreaks'), currency:val('rfqCurrency'), current_unit_price:val('rfqCurrentPrice'),
+      current_quote:val('rfqCurrentPrice'),
+      target_lead_date:val('rfqTargetLeadDate'), target_lead_weeks:val('rfqTargetLeadWeeks'), target_lead_time:val('rfqTargetLeadTime'),
       incoterms:val('rfqIncoterms'), included_scope:val('rfqIncludedScope'), file_names:val('rfqFiles'),
-      message:val('rfqMessage'), consent:document.getElementById('rfqConsent').checked?'yes':'no'
+      drawing_revision:val('rfqDrawingRevision'), drawing_version:val('rfqDrawingRevision'), message:val('rfqMessage'),
+      rfq_status:document.getElementById('rfqStatusField').value||'', lead_status:document.getElementById('rfqStatusField').value||'',
+      effective_rfq:'false', quote_id:'',
+      consent:document.getElementById('rfqConsent').checked?'yes':'no'
     };
   }
   function checks(d){
     var spec=(d.file_names||'')+' '+(d.message||'');
     return [
-      {key:'contact_name',ok:!!d.contact_name,label:T('rfq2_chk_name')},
+      {key:'contact_name_or_company',ok:!!(d.contact_name||d.company_name),label:T('rfq2_chk_name')},
       {key:'reply_email',ok:emailOk(d.contact_email),label:T('rfq2_chk_email')},
       {key:'consent',ok:d.consent==='yes',label:T('rfq2_chk_consent')},
       {key:'description',ok:d.message.length>=10||d.file_names.length>=3,label:T('rfq2_chk_description')},
@@ -1105,34 +1190,102 @@ window.GewuAttribution=(function(){
     }).join('');
     return cs;
   }
+  function hasSpec(d){return !!(d.file_names||d.drawing_revision);}
+  function hasCurrentQuote(d){return !!d.current_unit_price;}
+  function hasQuantityAnchor(d){return Number(d.quantity)>0||!!d.quantity_breaks;}
+  function leadTimeCanonical(d){
+    if(d.target_lead_date)return 'date:'+d.target_lead_date;
+    if(Number(d.target_lead_weeks)>0)return 'weeks:'+d.target_lead_weeks;
+    return '';
+  }
+  function hasLeadTimeAnchor(d){return !!d.target_lead_date||Number(d.target_lead_weeks)>0;}
+  function anchorState(d){
+    return {
+      specification:hasSpec(d),
+      current_quote:hasCurrentQuote(d),
+      quantity:hasQuantityAnchor(d),
+      target_lead_time:hasLeadTimeAnchor(d)
+    };
+  }
+  function missingAnchorKeys(d){
+    var a=anchorState(d);
+    return Object.keys(a).filter(function(k){return !a[k];});
+  }
+  function hasPartOrService(d){
+    return !!(d.part_name||(d.requested_process&&d.requested_process!=='multiple_or_unknown'));
+  }
+  function classifyStage(d){
+    if(!(d.contact_name||d.company_name||emailOk(d.contact_email)||d.message))return '';
+    if(!hasPartOrService(d))return 'lead_created';
+    if(missingAnchorKeys(d).length===4)return 'waiting_input';
+    return 'ready_for_ops_review';
+  }
+  function anchorLabel(k){return T('rfq2_anchor_'+k);}
+  function stageText(stage){
+    if(!stage)return '';
+    return T('rfq2_stage_'+stage);
+  }
+  function statusTextForStage(stage, missingAnchors){
+    if(stage==='waiting_input'){
+      var labels=(missingAnchors||[]).map(anchorLabel).join('、');
+      return T('rfq2_status_waiting_input')+labels;
+    }
+    return T('rfq2_status_'+stage);
+  }
+  var stageEl=document.getElementById('rfqStage');
+  var stageField=document.getElementById('rfqStatusField');
+  var leadTimeField=document.getElementById('rfqTargetLeadTime');
+  function renderStage(d){
+    var stage=classifyStage(d);
+    stageField.value=stage;
+    if(leadTimeField)leadTimeField.value=leadTimeCanonical(d);
+    stageEl.dataset.stage=stage||'';
+    stageEl.textContent=stageText(stage);
+    return stage;
+  }
   function missingLabels(cs,start,end){
     return cs.slice(start,end).filter(function(c){return !c.ok;}).map(function(c){return c.label;});
   }
-  function paintLastStatus(cs){
+  function paintLastStatus(cs,d){
     if(!lastStatus)return;
     if(lastStatus.type==='blocked'){
       statusEl.textContent=T('rfq2_blocked_prefix')+missingLabels(cs,0,4).join(', ');
+    }else if(lastStatus.type==='lead_created'||lastStatus.type==='waiting_input'||lastStatus.type==='ready_for_ops_review'){
+      var current=d||data();
+      var missingAnchors=lastStatus.missingAnchors||missingAnchorKeys(current);
+      statusEl.textContent=statusTextForStage(lastStatus.type,missingAnchors);
     }else if(lastStatus.type==='missing'){
       statusEl.textContent=T('rfq2_missing_prefix')+missingLabels(cs,4).join(', ');
     }else if(lastStatus.type==='ready'){
       statusEl.textContent=T('rfq2_ready');
     }
   }
-  function buildBody(d,missing){
-    var order=['target_line','offer_plan','channel_code','customer_type','template_version','queue_status','source_surface','scope_terms_version','contact_name','contact_email','company_name','country','requested_process','material','quantity','currency','current_unit_price','incoterms','included_scope','file_names','message','consent'];
+  function buildBody(d,missing,stage,missingAnchors){
+    var order=['target_line','offer_plan','channel_code','customer_type','template_version','queue_status','rfq_status','lead_status','effective_rfq','quote_id','source_surface','scope_terms_version','contact_name','contact_email','company_name','part_name','country','requested_process','material','material_thickness','quantity','quantity_breaks','currency','current_unit_price','current_quote','target_lead_date','target_lead_weeks','target_lead_time','incoterms','included_scope','file_names','drawing_revision','drawing_version','message','consent'];
     var lines=order.map(function(k){return k+'='+(d[k]||'');});
     lines.push('missing_for_full_review='+(missing.join('; ')||'none'));
+    lines.push('missing_anchors='+((missingAnchors||[]).join(';')||'none'));
+    lines.push('missing_fields='+((missingAnchors||[]).join(';')||'none'));
+    lines.push('human_confirmation_required=ops_review_and_quote_id');
     if(window.GewuAttribution){
       window.GewuAttribution.setLead(d.contact_email);
+      var anchors=anchorState(d);
       var rawExtra={customer_type:d.customer_type,template_version:d.template_version,queue_status:d.queue_status,
+        rfq_status:stage,lead_status:stage,effective_rfq:false,quote_id:'',part_name:d.part_name,
         scope_terms_version:d.scope_terms_version,
-        current_unit_price:d.current_unit_price,incoterms:d.incoterms,included_scope:d.included_scope,
+        current_unit_price:d.current_unit_price,current_quote:d.current_quote,incoterms:d.incoterms,included_scope:d.included_scope,
+        material_thickness:d.material_thickness,
+        quantity_breaks:d.quantity_breaks,target_lead_date:d.target_lead_date,target_lead_weeks:d.target_lead_weeks,target_lead_time:d.target_lead_time,
+        drawing_revision:d.drawing_revision,drawing_version:d.drawing_version,
+        has_specification:anchors.specification,has_current_quote:anchors.current_quote,
+        has_quantity:anchors.quantity,has_target_lead_time:anchors.target_lead_time,
+        missing_anchors:missingAnchors||missingAnchorKeys(d),missing_fields:missingAnchors||missingAnchorKeys(d),
         file_names:d.file_names,missing_for_full_review:missing,consent:d.consent,source_surface:d.source_surface};
       lines.push('');
       lines.push(window.GewuAttribution.block('lead_created',{
         campaign_id:d.target_line||'R1_audit_quote',raw_extra:rawExtra
       }));
-      lines.push(window.GewuAttribution.block('quote_request_submitted',{
+      lines.push(window.GewuAttribution.block('rfq_draft_generated_browser',{
         campaign_id:d.target_line||'R1_audit_quote',process_tag:d.requested_process||'',
         quantity:Number(d.quantity)>0?Number(d.quantity):'',currency:d.currency||'',raw_extra:rawExtra
       }));
@@ -1150,13 +1303,82 @@ window.GewuAttribution=(function(){
       document.body.removeChild(ta);
     });
   }
-  form.addEventListener('input',function(){paintChecks(data());});
-  form.addEventListener('change',function(){paintChecks(data());});
+  function refreshRfqView(){
+    var d=data();
+    var cs=paintChecks(d);
+    renderStage(d);
+    paintLastStatus(cs,d);
+    return {d:d,cs:cs};
+  }
+
+  var DRAFT_STORAGE_KEY='gewu_rfq_inputs_v1';
+  function draftControls(){
+    return Array.prototype.slice.call(form.querySelectorAll('input,select,textarea')).filter(function(el){
+      if(!el.id)return false;
+      return ['hidden','button','submit','reset','file','password'].indexOf(el.type)===-1;
+    });
+  }
+  function saveFormInputs(){
+    try{
+      var values={};
+      draftControls().forEach(function(el){
+        values[el.id]=el.type==='checkbox'?!!el.checked:el.value;
+      });
+      localStorage.setItem(DRAFT_STORAGE_KEY,JSON.stringify({version:1,saved_at:new Date().toISOString(),values:values}));
+    }catch(e){}
+  }
+  function restoreFormInputs(){
+    var saved=null;
+    try{
+      saved=JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY)||'null');
+    }catch(e){saved=null;}
+    if(!saved||!saved.values)return false;
+    var restored=false;
+    draftControls().forEach(function(el){
+      if(!Object.prototype.hasOwnProperty.call(saved.values,el.id))return;
+      var value=saved.values[el.id];
+      if(el.type==='checkbox'){
+        el.checked=!!value;
+      }else{
+        el.value=value==null?'':String(value);
+      }
+      restored=true;
+    });
+    return restored;
+  }
+  restoreFormInputs();
+
+  var draftSaveTimer=null;
+  form.addEventListener('input',function(){
+    clearTimeout(draftSaveTimer);
+    draftSaveTimer=setTimeout(saveFormInputs,200);
+  });
+  form.addEventListener('change',saveFormInputs);
+  if(clearDraftBtn){
+    clearDraftBtn.addEventListener('click',function(){
+      if(!window.confirm(T('rfq2_local_draft_clear_confirm')))return;
+      try{localStorage.removeItem(DRAFT_STORAGE_KEY);}catch(e){}
+      clearTimeout(draftSaveTimer);
+      form.reset();
+      lastDraft='';
+      lastStatus=null;
+      draftEl.value='';
+      draftEl.style.display='none';
+      if(mailLink&&mailLink.parentNode)mailLink.parentNode.removeChild(mailLink);
+      mailLink=null;
+      refreshRfqView();
+      statusEl.textContent=T('rfq2_local_draft_cleared');
+      emit('rfq_local_draft_cleared',{storage_key:DRAFT_STORAGE_KEY});
+    });
+  }
+
+  form.addEventListener('input',refreshRfqView);
+  form.addEventListener('change',refreshRfqView);
   document.addEventListener('gewu:langchange',function(){
-    var cs=paintChecks(data());
-    paintLastStatus(cs);
+    refreshRfqView();
     if(mailLink)mailLink.textContent=T('rfq2_open_email');
   });
+  refreshRfqView();
   var planEl=document.getElementById('rfqOfferPlan');
   if(planEl) planEl.addEventListener('change',function(){emit('plan_selected',{offer_plan:planEl.value});});
   form.addEventListener('submit',function(ev){
@@ -1170,7 +1392,9 @@ window.GewuAttribution=(function(){
       return;
     }
     var optionalMissing=missingLabels(cs,4);
-    var body=buildBody(d,optionalMissing);
+    var stage=classifyStage(d);
+    var missingAnchors=missingAnchorKeys(d);
+    var body=buildBody(d,optionalMissing,stage,missingAnchors);
     var subject='[R1 RFQ] '+(d.company_name||d.contact_name||'Website')+' - '+(d.requested_process||'review')+' - '+(d.quantity||'qty TBD');
     lastDraft='To: gewu.quote@zohomail.com\nSubject: '+subject+'\n\n'+body;
     draftEl.value=lastDraft;draftEl.style.display='block';
@@ -1180,9 +1404,9 @@ window.GewuAttribution=(function(){
       mailLink.addEventListener('click',function(){emit('rfq_mailto_clicked',{completeness:optionalMissing.length?'partial':'full'});});
     }
     mailLink.href='mailto:gewu.quote@zohomail.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-    lastStatus={type:optionalMissing.length?'missing':'ready'};
-    statusEl.textContent=optionalMissing.length?(T('rfq2_missing_prefix')+optionalMissing.join(', ')):T('rfq2_ready');
-    emit('rfq_draft_generated',{completeness:optionalMissing.length?'partial':'full',missing_count:optionalMissing.length,customer_type:d.customer_type,offer_plan:d.offer_plan,channel_code:d.channel_code});
+    lastStatus={type:stage,missingAnchors:missingAnchors};
+    statusEl.textContent=statusTextForStage(stage,missingAnchors);
+    emit('rfq_draft_generated',{rfq_status:stage,effective_rfq:false,quote_id:'',completeness:optionalMissing.length?'partial':'full',missing_count:optionalMissing.length,missing_anchors:missingAnchors,customer_type:d.customer_type,offer_plan:d.offer_plan,channel_code:d.channel_code});
   });
   copyBtn.addEventListener('click',function(){
     if(!lastDraft){form.requestSubmit();return;}
