@@ -174,6 +174,16 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
 .rfq-check .jump-hint{flex:0 0 auto;opacity:.75}
 .rfq-draft{min-height:170px;margin-top:12px;font-family:var(--vi-mono);font-size:12px}
 .rfq-draft.ready{border-color:var(--vi-jade);box-shadow:0 0 0 2px rgba(85,181,138,.18)}
+.rfq-preview{margin-top:12px;padding:12px;border:1px solid var(--vi-line,#3a2a1e);border-radius:10px;background:#100c09}
+.rfq-preview[hidden]{display:none}
+.rfq-preview-head{display:flex;flex-direction:column;gap:4px}
+.rfq-preview-head strong{font-size:13px;color:var(--vi-text,#f4ece2)}
+.rfq-preview-head span{font-size:11.5px;line-height:1.5;color:var(--vi-dim)}
+.rfq-preview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin-top:10px}
+.rfq-preview-item{min-width:0}
+.rfq-preview-item.wide{grid-column:1/-1}
+.rfq-preview-k{margin-bottom:2px;font-size:11px;color:var(--vi-dim)}
+.rfq-preview-v{font-size:12.5px;line-height:1.55;color:var(--vi-text,#f4ece2);overflow-wrap:anywhere;white-space:pre-wrap}
 .rfq-event{font-family:var(--vi-mono);font-size:11px;color:var(--vi-dim)}
 @media(max-width:760px){
  html,body{overflow-x:hidden}
@@ -185,6 +195,7 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
  .hero .row .btn{width:100%;white-space:normal}
  .growth{grid-template-columns:1fr}
  .rfq-pkgs,.rfq-flow{grid-template-columns:1fr}
+ .rfq-preview-grid{grid-template-columns:1fr}
  input,select,textarea{max-width:100%}
  .xg{right:10px;bottom:10px}
  .xgp{left:8px;right:8px;bottom:66px;width:auto}
@@ -434,6 +445,13 @@ html{scroll-padding-bottom:92px}
           <span class="hint" id="rfqDraftPersist" data-t="rfq2_local_draft_hint">Form inputs autosave only in this browser and are not uploaded.</span>
           <button class="btn ghost" id="rfqClearDraftBtn" type="button" data-t="rfq2_clear_draft">Clear saved inputs</button>
         </div>
+        <div id="rfqReadablePreview" class="rfq-preview" hidden aria-live="polite">
+          <div class="rfq-preview-head">
+            <strong id="rfqPreviewTitle" data-t="rfq2_preview_title">中文可读预览</strong>
+            <span data-t="rfq2_preview_hint">仅方便人工核对；复制、邮件和 CRM 解析仍使用下方英文 key=value 原文，字段顺序不变。</span>
+          </div>
+          <div id="rfqPreviewBody" class="rfq-preview-grid"></div>
+        </div>
         <textarea id="rfqDraft" class="rfq-draft" readonly style="display:none" data-aria="rfq2_draft_aria" aria-label="Generated RFQ draft"></textarea>
         <p class="hint" style="margin-top:10px" data-html="rfq2_foot_email_html">If no email app opens, copy the receiving address <code>gewu.quote@zohomail.com</code>, paste it into webmail, or return to the RFQ platform thread/upload. The structured draft still needs human review and send; a click or draft is not an RFQ, quote, order or payment.</p>
         <div class="hint" data-html="rfq2_foot_mapping_html">Data mapping: inquiry text belongs in <code>replies.category=inquiry</code>; RFQ details map to <code>quotes</code>; missing columns stay in <code>quotes.assumptions/notes</code> or raw event JSON. Drafts, clicks and trial starts are not customers, quotes or revenue.</div>
@@ -636,7 +654,9 @@ html{scroll-padding-bottom:92px}
   "rfq2_local_draft_hint": "填写内容会自动保存在当前浏览器，不会上传；清除浏览器数据或点“清除”会删除。",
   "rfq2_clear_draft": "清除本机填写内容",
   "rfq2_local_draft_clear_confirm": "确定清除本机保存的 RFQ 填写内容和已生成草稿？此操作不可撤销。",
-  "rfq2_local_draft_cleared": "本机填写内容和已生成草稿已清除。"
+  "rfq2_local_draft_cleared": "本机填写内容和已生成草稿已清除。",
+  "rfq2_preview_title": "中文可读预览",
+  "rfq2_preview_hint": "仅方便人工核对；复制、邮件和 CRM 解析仍使用下方英文 key=value 原文，字段顺序不变。"
 ,
 "free_v2":"免费估算 + RFQ 完整度分诊 · 无需绑卡",
 "growth_free_b":"免费估算",
@@ -769,7 +789,9 @@ html{scroll-padding-bottom:92px}
   "rfq2_local_draft_hint": "Your entries autosave in this browser only and are not uploaded. Clear browser data or choose Clear to delete them.",
   "rfq2_clear_draft": "Clear saved inputs",
   "rfq2_local_draft_clear_confirm": "Clear the RFQ inputs and generated draft saved on this device? This cannot be undone.",
-  "rfq2_local_draft_cleared": "Saved inputs and generated draft have been cleared from this browser."
+  "rfq2_local_draft_cleared": "Saved inputs and generated draft have been cleared from this browser.",
+  "rfq2_preview_title": "Readable preview",
+  "rfq2_preview_hint": "For human review only. Copy, email and CRM parsing still use the English key=value draft below; field order is unchanged."
 ,
 "free_v2":"Free estimate + RFQ triage · no card required",
 "growth_free_b":"Free estimate",
@@ -1396,6 +1418,103 @@ window.GewuAttribution=(function(){
       document.body.removeChild(ta);
     });
   }
+  var previewEl=document.getElementById('rfqReadablePreview');
+  var previewBody=document.getElementById('rfqPreviewBody');
+  var PREVIEW_LABELS={
+    to:{zh:'收件人',en:'To'},subject:{zh:'主题',en:'Subject'},
+    target_line:{zh:'业务线',en:'Target line'},offer_plan:{zh:'报价方案',en:'Offer plan'},
+    channel_code:{zh:'渠道码',en:'Channel code'},customer_type:{zh:'客户类型',en:'Customer type'},
+    template_version:{zh:'模板版本',en:'Template version'},queue_status:{zh:'队列状态',en:'Queue status'},
+    rfq_status:{zh:'分诊状态',en:'RFQ status'},effective_rfq:{zh:'有效 RFQ',en:'Effective RFQ'},
+    quote_id:{zh:'报价编号',en:'Quote ID'},source_surface:{zh:'来源页面',en:'Source surface'},
+    scope_terms_version:{zh:'SOW 版本',en:'Scope terms version'},contact_name:{zh:'联系人',en:'Contact name'},
+    contact_email:{zh:'回复邮箱',en:'Reply email'},company_name:{zh:'公司名称',en:'Company'},
+    part_name:{zh:'零件/服务',en:'Part/service'},country:{zh:'国家/地区',en:'Country'},
+    requested_process:{zh:'工艺/服务',en:'Process/service'},material:{zh:'材料',en:'Material'},
+    material_thickness:{zh:'材料厚度',en:'Thickness'},quantity:{zh:'数量',en:'Quantity'},
+    quantity_breaks:{zh:'数量阶梯',en:'Quantity breaks'},currency:{zh:'币种',en:'Currency'},
+    current_unit_price:{zh:'当前单价',en:'Current unit price'},
+    target_lead_date:{zh:'目标交期日期',en:'Target lead date'},target_lead_weeks:{zh:'目标交期周数',en:'Target lead weeks'},
+    target_lead_time:{zh:'目标交期',en:'Target lead time'},incoterms:{zh:'贸易条款',en:'Incoterms'},
+    included_scope:{zh:'报价包含范围',en:'Included scope'},file_names:{zh:'图纸/规格文件',en:'File names'},
+    drawing_revision:{zh:'图纸/规格版本',en:'Drawing revision'},message:{zh:'需求描述',en:'Message'},
+    consent:{zh:'联系同意',en:'Consent'},missing_for_full_review:{zh:'完整审核仍缺',en:'Missing for full review'},
+    missing_anchors:{zh:'关键资料缺口',en:'Missing anchors'},
+    human_confirmation_required:{zh:'人工确认要求',en:'Human confirmation'},note:{zh:'边界说明',en:'Note'}
+  };
+  var PREVIEW_SKIP={current_quote:1,drawing_version:1,lead_status:1,missing_fields:1};
+  var PREVIEW_WIDE={to:1,subject:1,included_scope:1,file_names:1,message:1,missing_for_full_review:1,missing_anchors:1,human_confirmation_required:1,note:1};
+  function previewLang(){
+    var stored='';
+    try{stored=localStorage.getItem('gw_lang')||'';}catch(e){}
+    var current=document.documentElement.lang||stored||'en';
+    return String(current).indexOf('zh')===0?'zh':'en';
+  }
+  function previewLabel(key){
+    var item=PREVIEW_LABELS[key];
+    if(item)return item[previewLang()];
+    return key.replace(/_/g,' ');
+  }
+  function previewValue(key,value){
+    var v=String(value==null?'':value).trim();
+    var zh=previewLang()==='zh';
+    if(!v)return zh?'（未填）':'(empty)';
+    if(key==='consent')return v==='yes'?(zh?'已同意':'Yes'):(zh?'未同意':'No');
+    if(key==='effective_rfq')return v==='true'?(zh?'是':'true'):(zh?'否；草稿不是有效 RFQ':'false; draft is not an effective RFQ');
+    if(key==='rfq_status')return stageText(v)||v;
+    if(key==='missing_anchors'){
+      if(v==='none')return zh?'无':'none';
+      return v.split(';').map(function(k){return anchorLabel(k.trim())||k.trim();}).join(zh?'；':'; ');
+    }
+    if(key==='missing_for_full_review'&&v==='none')return zh?'无':'none';
+    if(key==='human_confirmation_required')return zh?'运营人工复核并创建 quote_id 后，才形成正式报价/订单记录。':'Ops review and quote_id creation are required before quote/order records exist.';
+    return v;
+  }
+  function parseDraftRows(draft){
+    var rows=[];
+    var current=null;
+    var inAttribution=false;
+    String(draft||'').split(/\r?\n/).forEach(function(line){
+      if(line.indexOf('--- GEWU_ATTRIBUTION_V1')===0){inAttribution=true;current=null;return;}
+      if(line.indexOf('--- END_GEWU_ATTRIBUTION')===0){inAttribution=false;current=null;return;}
+      if(inAttribution)return;
+      if(!line.trim()){current=null;return;}
+      if(/^To:/i.test(line)){
+        current={key:'to',value:line.replace(/^To:\s*/i,'')};rows.push(current);return;
+      }
+      if(/^Subject:/i.test(line)){
+        current={key:'subject',value:line.replace(/^Subject:\s*/i,'')};rows.push(current);return;
+      }
+      var eq=line.indexOf('=');
+      if(eq>0){
+        current={key:line.slice(0,eq),value:line.slice(eq+1)};
+        rows.push(current);
+      }else if(current){
+        current.value+='\n'+line;
+      }
+    });
+    return rows.filter(function(row){return !PREVIEW_SKIP[row.key];});
+  }
+  function renderReadablePreview(draft){
+    if(!previewEl||!previewBody)return;
+    var rows=parseDraftRows(draft);
+    if(!rows.length){
+      previewBody.innerHTML='';
+      previewEl.hidden=true;
+      return;
+    }
+    previewBody.innerHTML=rows.map(function(row){
+      var wide=PREVIEW_WIDE[row.key]?' wide':'';
+      return '<div class="rfq-preview-item'+wide+'"><div class="rfq-preview-k">'+gwEscapeHtml(previewLabel(row.key))+
+        '</div><div class="rfq-preview-v">'+gwEscapeHtml(previewValue(row.key,row.value))+'</div></div>';
+    }).join('');
+    previewEl.hidden=false;
+  }
+  function hideReadablePreview(){
+    if(!previewEl||!previewBody)return;
+    previewBody.innerHTML='';
+    previewEl.hidden=true;
+  }
   function refreshRfqView(){
     var d=data();
     var cs=paintChecks(d);
@@ -1478,6 +1597,7 @@ window.GewuAttribution=(function(){
       draftEl.value='';
       draftEl.classList.remove('ready');
       draftEl.style.display='none';
+      hideReadablePreview();
       if(mailLink&&mailLink.parentNode)mailLink.parentNode.removeChild(mailLink);
       mailLink=null;
       refreshRfqView();
@@ -1490,6 +1610,7 @@ window.GewuAttribution=(function(){
   form.addEventListener('change',refreshRfqView);
   document.addEventListener('gewu:langchange',function(){
     refreshRfqView();
+    if(lastDraft)renderReadablePreview(lastDraft);
     if(mailLink)mailLink.textContent=T('rfq2_open_email');
   });
   refreshRfqView();
@@ -1518,6 +1639,7 @@ window.GewuAttribution=(function(){
     draftEl.value=saved.draft;
     draftEl.style.display='block';
     draftEl.classList.add('ready');
+    renderReadablePreview(saved.draft);
     if(saved.subject&&saved.body)ensureMailLink(saved.subject,saved.body,saved.completeness);
     var stage=saved.stage||classifyStage(data());
     var missingAnchors=saved.missing_anchors||missingAnchorKeys(data());
@@ -1547,6 +1669,7 @@ window.GewuAttribution=(function(){
     var subject='[R1 RFQ] '+(d.company_name||d.contact_name||'Website')+' - '+(d.requested_process||'review')+' - '+(d.quantity||'qty TBD');
     lastDraft='To: gewu.quote@zohomail.com\nSubject: '+subject+'\n\n'+body;
     draftEl.value=lastDraft;draftEl.style.display='block';
+    renderReadablePreview(lastDraft);
     var completeness=optionalMissing.length?'partial':'full';
     ensureMailLink(subject,body,completeness);
     lastStatus={type:stage,missingAnchors:missingAnchors,completeness:completeness};

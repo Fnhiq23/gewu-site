@@ -102,6 +102,10 @@ for field_id in (
     chk(f'id="{field_id}"' in html, f"RFQ checklist jump target exists: {field_id}")
 chk("rfq_draft_ready" in html and "draftEl.scrollIntoView" in html,
     "generated RFQ draft is brought into view and focused for copy/review")
+chk('id="rfqReadablePreview"' in html and "renderReadablePreview(lastDraft)" in html,
+    "generated RFQ has a readable preview without replacing the machine draft")
+chk("copy(lastDraft)" in html and "mailto:gewu.quote@zohomail.com" in html,
+    "copy and email actions continue to use the original key=value draft")
 chk("/v1/request" not in html and "api.paypal.com" not in html,
     "no order/payment API or automatic subscription integration is introduced")
 chk("sent_message_id" in html and "No sent_message_id" in html,
