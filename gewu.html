@@ -2,8 +2,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'none'; form-action mailto:; base-uri 'none'; object-src 'none'; manifest-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:,">
-<title>GEWU · Manufacturing gateway</title>
+<meta name="theme-color" content="#0B0D10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0D10'/%3E%3Cg fill='none' stroke='%23EDEFF2' stroke-width='2.4'%3E%3Crect x='5' y='5' width='54' height='54' rx='13'/%3E%3Crect x='10' y='10' width='44' height='44' rx='8'/%3E%3Cpath d='M24.7 10v44M39.3 10v44M10 24.7h44M10 39.3h44'/%3E%3C/g%3E%3Crect x='26' y='26' width='12' height='12' rx='1.4' fill='%23D8422B'/%3E%3C/svg%3E">
+<title>格物 GEWU · Manufacturing gateway</title>
 <meta name="description" content="GEWU — sheet metal price bands, geometry pre-check, and a case number that carries your part. No ads, no watermark, computed in your browser.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://fnhiq23.github.io/gewu-site/gewu.html">
@@ -34,8 +35,12 @@ body{margin:0;background:var(--vi-ink);color:var(--vi-text);font:15px/1.65 var(-
 .w{max-width:980px;margin:0 auto;padding:0 18px 72px}
 header{position:sticky;top:0;z-index:9;background:rgba(11,13,16,.96);border-bottom:1px solid var(--vi-line)}
 .hin{max-width:980px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;gap:12px}
-.logo{display:flex;align-items:center;gap:9px;white-space:nowrap;flex:0 0 auto}
-.logo .glyph{width:22px;height:22px;display:block;color:var(--vi-text)}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap;flex:0 0 auto}
+.logo .glyph{width:30px;height:30px;display:block;color:var(--vi-text);flex:0 0 auto}
+.logo .divider{width:1px;height:25px;background:rgba(237,239,242,.28);flex:0 0 auto}
+.logo .wordmark{display:flex;flex-direction:column;gap:2px;line-height:1}
+.logo .cn{font-size:15px;letter-spacing:.18em;font-weight:750}
+.logo .en{font-size:8.5px;letter-spacing:.34em;color:var(--vi-dim);font-weight:650}
 .logo b{font-size:13.5px;letter-spacing:.14em;font-weight:600}
 .sp{flex:1}
 select,input,textarea,button{font:inherit;color:inherit}
@@ -159,6 +164,8 @@ footer{border-top:1px solid var(--vi-line);margin-top:44px;padding:16px 0 0;colo
 @media(max-width:760px){
  html,body{overflow-x:hidden}
  .w{padding:0 14px 96px}.hin{padding:9px 14px}h1{font-size:26px}
+ .logo{gap:8px}.logo .glyph{width:27px;height:27px}.logo .divider{height:22px}
+ .logo .cn{font-size:14px;letter-spacing:.14em}.logo .en{font-size:7.5px;letter-spacing:.28em}
  .tab{padding:8px 12px}.tab em{display:none}
  .hero .row{flex-direction:column;align-items:stretch}
  .hero .row .btn{width:100%;white-space:normal}
@@ -192,7 +199,19 @@ html{scroll-padding-bottom:92px}
 
 </style></head><body>
 <header><div class="hin">
-  <div class="logo"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.4" y="2.4" width="19.2" height="19.2" rx="3" fill="none" stroke="currentColor" stroke-opacity=".22"/><path d="M9.6 2.4v19.2M14.4 2.4v19.2M2.4 9.6h19.2M2.4 14.4h19.2" stroke="currentColor" stroke-opacity=".40"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="var(--vi-acc)"/></svg><b>格物 GEWU</b></div>
+  <div class="logo" aria-label="格物 GEWU">
+    <svg class="glyph" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs><clipPath id="gwHeaderGridClip"><rect x="10" y="10" width="44" height="44" rx="8"/></clipPath></defs>
+      <rect x="4.8" y="4.8" width="54.4" height="54.4" rx="13" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <rect x="10" y="10" width="44" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <g clip-path="url(#gwHeaderGridClip)" stroke="currentColor" stroke-width="2.4">
+        <path d="M24.7 10v44M39.3 10v44M10 24.7h44M10 39.3h44"/>
+      </g>
+      <rect x="26" y="26" width="12" height="12" rx="1.4" fill="var(--vi-acc)"/>
+    </svg>
+    <span class="divider" aria-hidden="true"></span>
+    <span class="wordmark"><span class="cn">格物</span><span class="en">GEWU</span></span>
+  </div>
   <div class="sp"></div>
   <select class="lang" id="lang"></select>
   <button class="acct" id="acctBtn"><em id="acctDot">●</em><span id="acctTxt" data-t="signin"></span></button>
