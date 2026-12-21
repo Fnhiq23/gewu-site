@@ -846,7 +846,7 @@ function gwEscapeHtml(value){
   });
 }
 function gwSafeHtml(value){
-  return gwEscapeHtml(value).replace(/&lt;(\/?)(em|b|br|strong|small)\s*(?:\/?)&gt;/gi,function(_,slash,tag){
+  return gwEscapeHtml(value).replace(/&lt;(\/?)(em|b|br|strong|small|code)\s*(?:\/?)&gt;/gi,function(_,slash,tag){
     return '<'+slash+tag.toLowerCase()+'>';
   });
 }

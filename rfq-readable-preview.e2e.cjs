@@ -53,6 +53,28 @@ function externalRequests(requests) {
   const result = { steps: [] };
 
   const a = await freshContext(browser, 390);
+
+  const footerCode = await a.page.evaluate(() => {
+    const email = document.querySelector('[data-html="rfq2_foot_email_html"]');
+    const mapping = document.querySelector('[data-html="rfq2_foot_mapping_html"]');
+    return {
+      emailCodeCount: email ? email.querySelectorAll('code').length : -1,
+      mappingCodeCount: mapping ? mapping.querySelectorAll('code').length : -1,
+      emailText: email ? email.textContent : '',
+      mappingText: mapping ? mapping.textContent : '',
+      attributedCodeEscaped: window.gwSafeHtml('<code onclick="alert(1)">x</code>'),
+    };
+  });
+  if (footerCode.emailCodeCount !== 1 || footerCode.mappingCodeCount < 3) {
+    throw new Error(`footer code elements were not rendered: ${JSON.stringify(footerCode)}`);
+  }
+  if (footerCode.emailText.includes('<code>') || footerCode.mappingText.includes('<code>')) {
+    throw new Error('literal <code> tags are visible in data-html footers');
+  }
+  if (!footerCode.attributedCodeEscaped.includes('&lt;code onclick=')) {
+    throw new Error('code attributes must remain escaped');
+  }
+
   await fillMinimum(a.page);
   await a.page.locator('#rfqDraftBtn').click();
   await a.page.waitForSelector('#rfqDraft.ready', { state: 'visible', timeout: 5000 });
